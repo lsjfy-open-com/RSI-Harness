@@ -10,11 +10,13 @@
 
 ## 状态（2026-11-28）
 
-全部模块的控制流在本地测试里是通的（562 个测试）。端到端冒烟能在**脚本化模型**上走完
+全部模块的控制流在本地测试里是通的（562 个测试），CI 在 Linux 的 x86 和 arm 上也通过。端到端冒烟能在**脚本化模型**上走完
 "演化 → 冻结 → 花掉封条 → 报告"。
 
-**没有在真实的 Linux / KVM / Docker / 模型服务上跑过任何东西，"演化是否有效"没有任何证据。**
+**没有启动过任何容器或虚机，没有连过模型服务，"演化是否有效"没有任何证据。**
 冒烟里看到的提升是写进测试夹具的，只用来证明控制流。每个能力的状态以 [`platform/STATUS.md`](platform/STATUS.md) 为准。
+CI 的探测任务顺带实测了托管 runner 的条件（[`platform/research/notes/cloud-test-resources.md`](platform/research/notes/cloud-test-resources.md) §0）：
+x86 runner 上 KVM 可用（要用免密 `sudo` 放开 `/dev/kvm`），arm runner 没有 KVM，两种都没装 Firecracker 或 QEMU。
 
 ## 本地开发
 

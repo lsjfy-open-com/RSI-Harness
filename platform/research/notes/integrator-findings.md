@@ -10,8 +10,12 @@
 | 3 | sandbox | Firecracker 的 `prepare` 在部分失败路径上不归还模板虚机（`/actions/start` 之后失败、等待 Running 超时、pause/snapshot 失败、快照文件缺失） | 模板虚机可能一直占着主机资源。这段代码标"需节点验证"，从未运行过 | 未修。沙箱负责人已在 `sandbox-interface-request.md` 里写了修复思路，认为属于行为改动，没有在本轮做 |
 | 4 | model | gateway 的 `usage()` 只计完成的调用数和重试次数，没有"最终失败的调用数" | 只能从"0 次完成、48 次重试"间接推出服务不可用 | 未修，优先级低 |
 | 5 | workloads | 沙箱负责人在一次全量运行里看到 `test_questions.TestBuildTasks.test_template_properties` 偶发失败一次 | 之后单独跑 40 次、全量跑 12 次都没有复现。最可能是读到了正在编辑的文件 | 观察，未复现。若再出现，查有无依赖哈希顺序或进程内缓存的地方 |
+| 6 | sandbox | `inventory.probe_host` 的 `kvm.present` 只看 `/dev/kvm` 在不在，没有"当前用户能不能打开"这一项 | 实测（2026-11-28，GitHub x86 runner）：`present = true`，但 runner 用户不在 `kvm` 组，打开设备是 `Permission denied`。按探测结果去申请 KVM 沙箱会失败，而报告说有 | 未修。建议加 `kvm.usable`（实际打开并调 `KVM_GET_API_VERSION`），取值 yes / no / `None`（没测） |
+| 7 | sandbox | 快照身份摘要含 `cpu_model`，取的是 `/proc/cpuinfo` 里第一条 `model name` | 实测：同一 runner 标签的两次任务报 EPYC 9V45 和 9V74。也就是说托管 runner 之间身份摘要不同，快照不能跨任务复用。这是对的事实，不是 bug；但如果客户现场的宿主机也是混合机型，模板的适用范围要按机型分开 | 未修，需要设计判断：模板登记时是否按 `cpu_model` 分桶 |
 
 ## 没有覆盖到的路径（测试通过 ≠ 跑过）
 
 - `HttpChatClient.from_env` 在补回归测试之前没有任何调用者（D39）。同类风险：其他"需节点验证"的入口函数，可能也只被生产代码调用、没有被测试直接调用。
 - `cli evolve` 只跑过"端点不可达"这一条路径，从没对真实模型服务运行过。
+- 主机探测（`probe`、`probe_node.sh`）报告了 x86 runner 上 `kvm.present = true`、`nested = true`，这是对的；但同一个任务里 runner 用户打不开 `/dev/kvm`（不在 `kvm` 组），要免密 `sudo` 放开才行。两个探测都不表达"可用"。
+- 托管 x86 runner 两次任务报的 CPU 机型不同（EPYC 9V45 和 9V74），而快照身份摘要含 `cpu_model`。跨任务复用快照在这里不成立，没有实测过恢复会不会被拒。

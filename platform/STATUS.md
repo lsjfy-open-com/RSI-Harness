@@ -4,8 +4,9 @@
 无 Docker、无 KVM。所以所有涉及真实容器、虚机、模型服务的能力都停在"需节点验证"。
 
 **一句话现状：全部模块的控制流在本地测试里是通的（562 个测试，全量命令见文末），端到端冒烟能在脚本化模型上走完
-"演化 → 冻结 → 花掉封条 → 报告"。没有任何东西在真实的 Linux / KVM / Docker / 模型服务上跑过；
-"演化是否有效"没有任何证据。**
+"演化 → 冻结 → 花掉封条 → 报告"。单元测试已在 Linux 上通过（CI 的 x86 和 arm runner），
+主机探测在真实 Linux 上跑过，x86 runner 上打开过 `/dev/kvm`。没有启动过任何容器或虚机，没有连过模型服务；
+"演化是否有效"没有任何证据。** 实测数字见 `research/notes/cloud-test-resources.md` §0。
 
 全量命令：`cd platform && PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -t .`（2026-11-28 连跑 3 次通过）。
 
@@ -30,8 +31,8 @@
 | 并发池（沙箱槽位 / 模型槽位） | `sandbox/fleet.py` | 已实现，本地测试通过 | `tests/sandbox/test_fleet.py`；单进程，不是调度性能 |
 | Docker Provider（适配 RSI-Infra v0.4.1） | `sandbox/docker.py` | 需节点验证 | `tests/sandbox/test_docker.py`，只对着记录调用的桩测过；从未对真实 Docker 运行 |
 | Firecracker Provider（快照/恢复） | `sandbox/firecracker.py` | 需节点验证 | `tests/sandbox/test_firecracker.py`，只对着内存假 API 测过；已知缺陷：`prepare` 在部分失败路径上不归还模板虚机（见 `research/notes/integrator-findings.md`） |
-| 主机能力探测 | `sandbox/inventory.py` `sandbox/probe.py` | 需节点验证 | `tests/sandbox/test_inventory.py`、`test_probe.py`；KVM、ZFS/LVM 探测从未在 Linux 上跑过 |
-| 无 Python 的节点探测脚本 | `scripts/probe_node.sh` | 需节点验证 | 只过了 `sh -n`，从未执行 |
+| 主机能力探测 | `sandbox/inventory.py` `sandbox/probe.py` | 需节点验证 | `tests/sandbox/test_inventory.py`、`test_probe.py`。2026-11-28 在 CI 上跑过（x86 和 arm 各一次）：KVM 有无、嵌套、Docker、架构、核数与独立的 shell 检查一致。只见过"没有"的情况，ZFS / btrfs / LVM thin 的肯定判定没见过；不报告当前用户能否打开 `/dev/kvm`（见 `integrator-findings.md` #6） |
+| 无 Python 的节点探测脚本 | `scripts/probe_node.sh` | 需节点验证 | 2026-11-28 在 CI 上执行过（x86 和 arm 各一次，`sh`），退出码 0；arch、kernel、os、kvm、cpu_cores、存储快照、docker、firecracker、unknown 九项与 Python 版 `probe` 一致。仍需节点验证的是：在有 KVM 以外存储快照能力的节点上的输出 |
 | L4 构建流水线 | — | 未实现 | 各 provider 的 `prepare` 拒绝或只做快照模板 |
 | 运行中沙箱的内存快照 / fork（真实 provider） | — | 未实现 | 只有 fake 在 `allow_l3=True` 时提供 `fork` |
 | "恢复两次并比较"的模板证明 | — | 未实现 | 模板的 `restore_verified` 恒为 `False` |

@@ -128,3 +128,11 @@
 - **D38 包内自带的 `baseline/bundle.json` 的 `root` 写成 `"."`**（相对 bundle 自己的目录），不写绝对路径。原文件里是一台机器的绝对路径，仓库换一个位置就对不上。
 
 - **D39 集成者改了别的模块目录两次，都记录在此。** (a) `model/gateway.py` 补一行 `import os`：`HttpChatClient.from_env` 用到 `os` 但没有导入，而这个函数在测试里没有任何调用者，所以"模型测试通过"从未执行过它。(b) `workloads/telecom_nlq/harness.py` 的 `write_bundle_manifest` 改写 `root="."`（D38）。两次都是在原负责人的会话结束、没有人在改该目录时做的，并各补了一个回归测试。其他模块的问题仍然只写 note（见 `integrator-findings.md`）。
+
+- **D40 CI 与探测的三条约定（2026-11-28，仓库公开后首次 CI 的教训）。**
+  (a) action 钉到确切的发布标签（`actions/checkout@v7.0.1`、`astral-sh/setup-uv@v10.4.0`），不用滚动大版本标签：`setup-uv` 没有 `v10` 这个标签，首次 CI 四个任务全部死在"Set up job"。
+  (b) 探测输出同时写任务日志和步骤摘要：摘要没有公开 API，第一次全绿的结果读不到。
+  (c) "节点有没有 KVM"以**实际打开 `/dev/kvm` 并调 `KVM_GET_API_VERSION`** 为准，不以设备存在为准。实测 x86 托管 runner 设备在、用户打不开、免密 `sudo` 放开后可用。
+  `sudo` 只用于验证任务，平台代码不得依赖它；客户现场给的是物理机还是虚机、给不给 `sudo`，仍然要按探测结果走。
+  探测没有回答的问题：启动虚机、快照恢复、容器启动。见 `research/notes/cloud-test-resources.md` §0。
+  (d) 同日第三次改到别人的目录：`scripts/probe_node.sh` 的状态注释和 `tests/sandbox/test_probe.py` 里钉住旧注释的那条断言（`never run on a Linux node`）。脚本跑过之后这句话成了假话；测试改为断言仍然为真的两条限制（只报告设备存在、没见过存储快照的肯定判定）。

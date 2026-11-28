@@ -1,7 +1,33 @@
 # 云上测试资源：现状、分工与待验证项
 
 日期：2026-11-28。起因：本机是 macOS arm64，无 Docker、无 KVM，资源有限，跑不了多容器。
-本文的条目来自厂商文档和搜索结果，**我们一个都没有实际开通过**，全部标"未验证"。
+§2 的条目来自厂商文档和搜索结果，**除 GitHub Actions（已在用，见 §0）外一个都没有实际开通过**，标"未验证"。
+
+## 0. 实测：GitHub 托管 runner（2026-11-28，公开仓库 `lsjfy-open-com/RSI-Harness` 的 CI）
+
+来源：`.github/workflows/ci.yml` 的 `node probe` 任务，同一提交在两种 runner 上各跑一次。
+值来自任务日志，不是文档。
+
+| 事实 | `ubuntu-latest`（x86） | `ubuntu-24.04-arm` |
+|---|---|---|
+| 内核 / 系统 | 7.0.0-1020-azure / Ubuntu 26.04.1 LTS | 7.0.0-1020-azure / Ubuntu 24.04.5 LTS |
+| CPU / 核数 / 内存 | AMD EPYC（两次任务分别报 9V45 和 9V74，**机型随任务变**）/ 4 / 约 15.7 GB 可用 | ARM（`0x41`，`0xd49`）/ 4 / 约 15.5 GB 可用 |
+| Docker | 有（客户端 29.4.2）。**没有启动过任何容器** | 有（客户端 28.0.4）。**没有启动过任何容器** |
+| `/dev/kvm` | 存在，`root:kvm` 0660；`kvm_amd` 的 `nested` 参数为 1 | 不存在；无 `vmx`/`svm` 标志 |
+| runner 用户能否打开 `/dev/kvm` | **不能**（不在 `kvm` 组，`Permission denied`） | 不适用 |
+| 免密 `sudo` | 有 | 有 |
+| `sudo chmod a+rw /dev/kvm` 之后 | **能打开，`KVM_GET_API_VERSION` = 12** | 不适用 |
+| QEMU / Firecracker | 都没装 | 都没装 |
+| 存储快照 | reflink、ZFS、btrfs 都没有；LVM thin 未知 | 同左 |
+| overlay 内核模块 | 有 | 有 |
+
+解读：
+
+- **x86 runner 具备跑 KVM 虚机的硬件和内核条件**，但默认权限不够，要在任务里用 `sudo` 放开设备。这是非官方支持的做法，GitHub 可以随时改。
+- **这只证明设备能打开。** 没有装 Firecracker，没有启动过虚机，没有做快照恢复。§2.8 的实测问题一个都还没答。
+- **arm runner 不能跑 KVM 虚机**，只能做 Docker 和单元测试。
+- **x86 runner 的 CPU 机型在不同任务之间会变**（9V45 和 9V74）。快照身份摘要里含 `cpu_model`，所以在一个任务里做的快照，不能指望在另一个任务里恢复；Firecracker 的快照和恢复要在同一个任务内完成。
+- 单元测试在两种 runner 上都通过（x86 上 562 个；arm 上的数字我没有单独核对）。这是代码第一次在 Linux 上执行。
 
 ## 1. 我们需要三类资源，免费资源对它们的支持差别很大
 
@@ -17,7 +43,7 @@
 
 | 资源 | 免费额度 | Docker | KVM / 嵌套虚拟化 | 架构 | 来源与保留意见 |
 |---|---|---|---|---|---|
-| GitHub Actions 托管 runner | 公开仓库免费；私有仓库每月 2000 分钟（免费档） | 自带 | GitHub 文档原话："nested virtualization is technically possible ... not officially supported"。能否用于 Firecracker **未验证** | x86_64（也有 arm64 runner） | 文档：docs.github.com `about-github-hosted-runners`。单次 job 有时限时（6 小时），不适合长跑 |
+| GitHub Actions 托管 runner | 公开仓库免费；私有仓库每月 2000 分钟（免费档） | 自带（未启动过容器） | x86：`/dev/kvm` 在，嵌套已开，默认无权限，免密 `sudo` 放开后可用（**实测，见 §0**）；arm：无 KVM（**实测**）。启动虚机**未验证** | x86_64 和 arm64 | 实测：见 §0。文档：docs.github.com `about-github-hosted-runners`，说嵌套虚拟化不正式支持。单次 job 有时限时（6 小时），不适合长跑 |
 | Oracle Cloud 永久免费 | Ampere A1：每月 3000 OCPU·小时 / 18000 GB·小时（即 4 核 24GB 整月），另有两台 x86 微型机 | 可装 | **Ampere 不支持嵌套虚拟化**；x86 机型官方博客称支持，免费的两台微型机是否支持**未验证** | ARM64 + x86 | docs.oracle.com `freetier_topic-Always_Free_Resources`；blogs.oracle.com `kvm-nested-virtualization-in-oci`。需要信用卡；A1 容量经常抢不到；闲置实例可能被回收 |
 | 腾讯云免费试用 | 个人 2 核 2G；企业 Lighthouse 4 核 8G；CVM 蜂驰型 BF1 4 核 8G 试用 7 天 | 可装 | 未见公开说明支持，**未验证** | x86 | 腾讯云开发者社区文章（2657302、2784264）。时间短，适合一次性验证 |
 | 阿里云 / 华为云免费试用 | 额度制，最长 3 个月，高配只有 15 天 | 可装 | 未见公开说明支持，**未验证** | x86 | 同上来源。注意华为云有 ARM 机型，但免费试用给不给**未验证** |
@@ -31,7 +57,8 @@
 2. **常驻节点 → Oracle Cloud 永久免费的 ARM 实例**。用它做三件事：Docker 相关的全部"需节点验证"项；
    ARM64 源码编译（昇腾环境的真实痛点）；时间较长的演化循环。
 3. **KVM 先探测再决定**。我们的 `scripts/probe_node.sh` 就是为这件事准备的：拿到任何节点，先跑它，看 `/dev/kvm`、嵌套虚拟化、存储快照能力。
-   - GitHub runner 上探测一次（一个十行的 workflow）。有就用来跑 Firecracker 的功能测试；没有就走下一条。
+   - ~~GitHub runner 上探测一次。有就用来跑 Firecracker 的功能测试；没有就走下一条。~~ **已探测（§0）**：x86 runner 用 `sudo` 放开设备后 KVM 可用。下一步是在 x86 任务里装
+     Firecracker、起一台虚机、做一次快照恢复。注意 `probe` 和 `probe_node.sh` 只回答"设备在不在"，不回答"这个用户能不能打开"，后者要单独测。
    - Oracle 的 x86 微型机上探测一次。
    - 两处都没有的话，Firecracker 这条线在免费资源上验证不了。可选的退路：
      (a) QEMU 软件模拟（不需要 KVM，很慢）只验证 QEMU Provider 的功能正确性；
@@ -51,7 +78,7 @@
 
 ## 6. 需要你决定的事
 
-1. 仓库能不能公开？这决定 GitHub Actions 是否免费可用。RSI-Infra 的上游仓库本身是公开的，但我们的平台代码和研究笔记由你定。
+1. ~~仓库能不能公开？~~ 已决定：公开（`lsjfy-open-com/RSI-Harness`），GitHub Actions 对它免费。
 2. 有没有 Oracle Cloud 账号？没有的话需要注册（要信用卡）。
 3. Firecracker 在免费资源上验证不了时，是否接受花少量费用按小时租一台支持嵌套虚拟化的实例？
 4. 模型端点用什么：现有的内部模型池，还是免费额度的外部服务？
