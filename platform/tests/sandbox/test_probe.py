@@ -98,7 +98,10 @@ class NodeScriptTests(unittest.TestCase):
         text = SCRIPT.read_text()
         self.assertTrue(text.startswith("#!/bin/sh\n"))
         self.assertIn("需节点验证", text)
-        self.assertIn("never run on a Linux node", text)
+        # It ran on GitHub-hosted runners on 2026-11-28, so the old "never run on a Linux node" claim
+        # would now be false. What must stay declared are the limits that are still true.
+        self.assertIn("reports whether /dev/kvm EXISTS, not", text)
+        self.assertIn("Positive storage-snapshot detection", text)
         for key in HOST_KEYS:
             self.assertIn('"' + key + '"', text, "the node script must print the same keys as probe_host()")
         for leaf in ("reflink", "zfs", "btrfs", "lvm_thin", "present", "nested"):

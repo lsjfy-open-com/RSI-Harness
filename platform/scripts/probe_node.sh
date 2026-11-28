@@ -5,8 +5,10 @@
 # could not be determined is null and its dotted key is listed in "unknown".
 # Unknown is never turned into false or 0.
 #
-# STATUS: 需节点验证. This script has only been syntax-checked (`sh -n`) on the
-# development machine (macOS, no KVM, no Docker). It has never run on a Linux node.
+# STATUS: 需节点验证. First run on 2026-11-28 on GitHub-hosted runners (x86 and arm), where its
+# output matched `rsi_harness.sandbox.probe` key for key. It reports whether /dev/kvm EXISTS, not
+# whether the current user can open it; on the hosted x86 runner it exists but is not usable
+# without sudo. Positive storage-snapshot detection (ZFS, btrfs, LVM thin) has never been seen.
 #
 # Usage:  sh probe_node.sh > inventory.json        (read-only; the only write is a temp clone test)
 # Exit:   0 when JSON was printed.
