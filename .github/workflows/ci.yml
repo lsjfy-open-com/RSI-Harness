@@ -63,7 +63,19 @@ jobs:
             echo "cpu: $(grep -m1 'model name' /proc/cpuinfo || true)"
             echo "virt flags: $(grep -m1 -o -w -E 'vmx|svm' /proc/cpuinfo || echo none)"
             echo -n "/dev/kvm: "; ls -l /dev/kvm 2>&1 || true
-            echo "nested (kvm_intel/kvm_amd): $(cat /module/kvm_intel/nested /module/kvm_amd/nested 2>/dev/null || echo unknown)"
+            echo "nested (kvm_amd/kvm_intel parameters): $(cat /sys/module/kvm_amd/parameters/nested /sys/module/kvm_intel/parameters/nested 2>/dev/null || echo unknown)"
+            echo "user: $(id -un) groups: $(id -nG) | /dev/kvm writable by this user: $(test -w /dev/kvm 2>/dev/null && echo yes || echo no)"
+            python3 - <<'PY'
+            import fcntl, os
+            KVM_GET_API_VERSION = 0xAE00
+            try:
+                fd = os.open("/dev/kvm", os.O_RDWR)
+                print("kvm usable: yes, KVM_GET_API_VERSION =", fcntl.ioctl(fd, KVM_GET_API_VERSION))
+                os.close(fd)
+            except OSError as exc:
+                print("kvm usable: no,", exc)
+            PY
+            echo "qemu / firecracker on PATH: $(command -v qemu-system-x86_64 || echo qemu-system-x86_64: absent), $(command -v firecracker || echo firecracker: absent)"
             echo "docker: $(docker --version 2>&1 || echo absent)"
             echo "filesystem: $(stat -f -c %T . 2>/dev/null || echo unknown)"
             echo "kernel modules available: $(modinfo -F filename overlay 2>/dev/null || echo overlay: unknown)"
