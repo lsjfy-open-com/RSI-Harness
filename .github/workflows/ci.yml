@@ -68,6 +68,14 @@ jobs:
             # One line, no heredoc and no indented continuation: YAML strips block indentation from the
             # first line only, so a multi-line Python string inside a block scalar picks up extra indent.
             python3 -c 'import fcntl, os; fd = os.open("/dev/kvm", os.O_RDWR); print("kvm usable: yes, KVM_GET_API_VERSION =", fcntl.ioctl(fd, 0xAE00)); os.close(fd)' 2>&1 || echo "kvm usable: no (see the error above)"
+            # The hosted runner's user is not in the kvm group. If sudo is passwordless (it usually is on
+            # hosted runners), an ephemeral job may grant itself access: this decides whether VM sandboxes
+            # can run here at all.
+            echo "passwordless sudo: $(sudo -n true 2>/dev/null && echo yes || echo no)"
+            if sudo -n true 2>/dev/null; then
+              sudo -n chmod a+rw /dev/kvm 2>&1 && echo "granted rw on /dev/kvm with sudo"
+              python3 -c 'import fcntl, os; fd = os.open("/dev/kvm", os.O_RDWR); print("kvm usable after sudo: yes, KVM_GET_API_VERSION =", fcntl.ioctl(fd, 0xAE00)); os.close(fd)' 2>&1 | tail -1
+            fi
             echo "qemu / firecracker on PATH: $(command -v qemu-system-x86_64 || echo qemu-system-x86_64: absent), $(command -v firecracker || echo firecracker: absent)"
             echo "docker: $(docker --version 2>&1 || echo absent)"
             echo "filesystem: $(stat -f -c %T . 2>/dev/null || echo unknown)"
