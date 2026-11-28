@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+# Actions are pinned to exact released tags: setup-uv publishes v10.4.0 but keeps no `v10`
+# moving tag (its moving major tags stop at v7), so `@v10` cannot be resolved.
+
 jobs:
   unit:
     name: unit tests (${{ matrix.os }})
@@ -20,8 +23,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: false
       - name: Python 3.12
@@ -40,8 +43,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: false
       - name: Python 3.12
