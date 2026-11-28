@@ -1,0 +1,3 @@
+{
+  "enabled": ["schema", "query", "submit", "ask_user"]
+}

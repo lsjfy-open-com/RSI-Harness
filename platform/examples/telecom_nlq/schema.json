@@ -1,0 +1,50 @@
+{
+ "schema_id": "telecom-synthetic-v1",
+ "tables": {
+  "cm_province": "CREATE TABLE cm_province (province_id TEXT PRIMARY KEY, province_name TEXT NOT NULL)",
+  "cm_city": "CREATE TABLE cm_city (city_id TEXT PRIMARY KEY, province_id TEXT NOT NULL, city_name TEXT NOT NULL)",
+  "cm_site": "CREATE TABLE cm_site (site_id TEXT PRIMARY KEY, city_id TEXT NOT NULL, site_name TEXT NOT NULL)",
+  "cm_ne": "CREATE TABLE cm_ne (ne_id TEXT PRIMARY KEY, site_id TEXT NOT NULL, ne_name TEXT NOT NULL, ne_type TEXT NOT NULL, vendor TEXT NOT NULL)",
+  "cm_board": "CREATE TABLE cm_board (board_id TEXT PRIMARY KEY, ne_id TEXT NOT NULL, board_type TEXT NOT NULL, slot_no INTEGER NOT NULL)",
+  "cm_cell": "CREATE TABLE cm_cell (cell_id TEXT PRIMARY KEY, board_id TEXT NOT NULL, cell_name TEXT NOT NULL, vendor TEXT NOT NULL, ne_type TEXT NOT NULL, pci INTEGER NOT NULL, earfcn INTEGER, nrarfcn INTEGER, tac INTEGER NOT NULL)",
+  "alarm": "CREATE TABLE alarm (alarm_id TEXT PRIMARY KEY, ne_id TEXT NOT NULL, board_id TEXT, cell_id TEXT, alarm_code TEXT NOT NULL, severity INTEGER NOT NULL, vendor TEXT NOT NULL, start_time TEXT NOT NULL, clear_time TEXT)",
+  "ticket": "CREATE TABLE ticket (ticket_id TEXT PRIMARY KEY, alarm_id TEXT NOT NULL, ne_id TEXT NOT NULL, created_time TEXT NOT NULL, closed_time TEXT, status TEXT NOT NULL, ticket_type TEXT NOT NULL, title TEXT NOT NULL)",
+  "kpi_a": "CREATE TABLE kpi_a (cell_id TEXT NOT NULL, period_start TEXT NOT NULL, load_time TEXT NOT NULL, a_rrc_estab_att INTEGER, a_rrc_estab_succ INTEGER, a_ho_att INTEGER, a_ho_succ INTEGER, a_erab_drop INTEGER, a_dl_gb REAL, a_ul_gb REAL, a_prb_dl_util REAL, a_max_users INTEGER)",
+  "kpi_b": "CREATE TABLE kpi_b (cell_id TEXT NOT NULL, period_start TEXT NOT NULL, load_time TEXT NOT NULL, b_rrc_estab_att INTEGER, b_rrc_estab_succ INTEGER, b_ho_att INTEGER, b_ho_succ INTEGER, b_erab_drop INTEGER, b_dl_gb REAL, b_ul_gb REAL, b_prb_dl_util REAL, b_max_users INTEGER)"
+ },
+ "hidden_tables_refused_by_the_guard": [
+  "faults",
+  "x_alarm_codes",
+  "x_meta"
+ ],
+ "vendors": [
+  "vendorA",
+  "vendorB"
+ ],
+ "answer_kinds": [
+  "count",
+  "rate",
+  "topn",
+  "series",
+  "table"
+ ],
+ "output_keys": [
+  "sql",
+  "columns",
+  "rows",
+  "answer",
+  "abstained",
+  "clarification",
+  "error",
+  "query"
+ ],
+ "harness_files": [
+  "config.json",
+  "knowledge/glossary.json",
+  "model/metrics.json",
+  "prompt.md",
+  "skills/diagnose.md",
+  "tools.json"
+ ],
+ "baseline_harness_digest": "fda4ac5e875f17f60d5e71e2e05434963e870efedfa9739bfda896feac1211c5"
+}

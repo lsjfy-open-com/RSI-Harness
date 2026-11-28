@@ -1,0 +1,214 @@
+{
+ "name": "telecom-seed0",
+ "domain": "telecom_nlq",
+ "generator": {
+  "module": "rsi_harness.workloads.telecom_nlq.synthesize",
+  "version": "synthetic-v1",
+  "seed": 0,
+  "task_seed": 0,
+  "params": "defaults"
+ },
+ "db": {
+  "path": "telecom.sqlite",
+  "sha256": "402fa23b1768d9b7a4ba5f782e34da29ecd3f2433f099106d08fcab9d34a1402",
+  "bytes": 5255168,
+  "tables": {
+   "alarm": 2079,
+   "cm_board": 66,
+   "cm_cell": 72,
+   "cm_city": 3,
+   "cm_ne": 39,
+   "cm_province": 1,
+   "cm_site": 12,
+   "faults": 301,
+   "kpi_a": 24203,
+   "kpi_b": 24199,
+   "ticket": 885,
+   "x_alarm_codes": 16,
+   "x_meta": 7
+  }
+ },
+ "generate": {
+  "db_sha256": "402fa23b1768d9b7a4ba5f782e34da29ecd3f2433f099106d08fcab9d34a1402",
+  "cells": 72,
+  "alarms": 2079,
+  "kpi_rows": 48402,
+  "incidents": 21,
+  "sites": 12,
+  "nes": 39,
+  "boards": 66,
+  "cities": 3,
+  "tickets": 885,
+  "data_quality_faults": 280,
+  "vendors": [
+   "vendorA",
+   "vendorB"
+  ],
+  "data_start": "2026-10-01 00:00:00",
+  "data_end": "2026-10-08 00:00:00",
+  "seed": 0,
+  "days": 7
+ },
+ "tasks_file": {
+  "path": "tasks.jsonl",
+  "sha256": "dfa333d39b3f1fd5a079293be9ad3fec037ff43d1ea41649efd33624034aab5a",
+  "count": 199
+ },
+ "splits": {
+  "train": {
+   "tasks": 76,
+   "digest": "392e5113317168b3fc48c6c377c577f3552be01b0dfdc72defd1b9807fe8d04d",
+   "window": [
+    "2026-10-01 00:00:00",
+    "2026-10-04 00:00:00"
+   ]
+  },
+  "val": {
+   "tasks": 49,
+   "digest": "9c170941518785df73653dbb41af821544d6451c818255db48a5dc961b64f504",
+   "window": [
+    "2026-10-04 00:00:00",
+    "2026-10-06 00:00:00"
+   ]
+  },
+  "test": {
+   "tasks": 50,
+   "digest": "bf893d865d2f28819a62827077e614355dec6b3a616ebc91f22ac894a391f4f4",
+   "window": [
+    "2026-10-06 00:00:00",
+    "2026-10-08 00:00:00"
+   ]
+  },
+  "regression": {
+   "tasks": 24,
+   "digest": "c01c95cfae971d2516bbf55a9cfd67157bdccdaadd4613e24a63e5251b3c3019",
+   "window": [
+    "2026-10-01 00:00:00",
+    "2026-10-08 00:00:00"
+   ]
+  }
+ },
+ "templates": {
+  "regression": {
+   "alarm_count_city": 3,
+   "topn_boards": 3,
+   "kpi_rate": 2,
+   "kpi_series_hour": 2,
+   "province_aggregate": 3,
+   "kpi_data_quality": 2,
+   "clarify": 2,
+   "incident_worst_cell": 2,
+   "ticket_count_city": 3,
+   "site_alarm_table": 2
+  },
+  "train": {
+   "alarm_count_city": 6,
+   "topn_boards": 9,
+   "kpi_rate": 11,
+   "kpi_series_hour": 13,
+   "province_aggregate": 8,
+   "kpi_data_quality": 8,
+   "clarify": 8,
+   "incident_worst_cell": 7,
+   "ticket_count_city": 3,
+   "site_alarm_table": 3
+  },
+  "val": {
+   "alarm_count_city": 6,
+   "topn_boards": 7,
+   "kpi_rate": 5,
+   "kpi_series_hour": 6,
+   "province_aggregate": 6,
+   "kpi_data_quality": 5,
+   "clarify": 4,
+   "incident_worst_cell": 5,
+   "ticket_count_city": 2,
+   "site_alarm_table": 3
+  },
+  "test": {
+   "alarm_count_city": 8,
+   "topn_boards": 7,
+   "kpi_rate": 8,
+   "kpi_series_hour": 6,
+   "province_aggregate": 6,
+   "kpi_data_quality": 5,
+   "clarify": 4,
+   "incident_worst_cell": 2,
+   "ticket_count_city": 3,
+   "site_alarm_table": 1
+  }
+ },
+ "tags": {
+  "regression": {
+   "scope": 18,
+   "time": 14,
+   "kpi_formula": 7,
+   "terminology": 11,
+   "hierarchy": 5,
+   "data_quality": 2,
+   "clarification_needed": 2
+  },
+  "train": {
+   "scope": 47,
+   "terminology": 49,
+   "time": 31,
+   "kpi_formula": 38,
+   "hierarchy": 11,
+   "data_quality": 8,
+   "clarification_needed": 8
+  },
+  "val": {
+   "scope": 34,
+   "time": 20,
+   "terminology": 29,
+   "kpi_formula": 20,
+   "hierarchy": 9,
+   "data_quality": 5,
+   "clarification_needed": 4
+  },
+  "test": {
+   "scope": 35,
+   "time": 24,
+   "terminology": 28,
+   "kpi_formula": 20,
+   "hierarchy": 7,
+   "data_quality": 5,
+   "clarification_needed": 4
+  }
+ },
+ "kinds": {
+  "regression": {
+   "count": 11,
+   "topn": 5,
+   "rate": 2,
+   "series": 2,
+   "clarify": 2,
+   "table": 2
+  },
+  "train": {
+   "count": 24,
+   "topn": 16,
+   "rate": 12,
+   "series": 13,
+   "clarify": 8,
+   "table": 3
+  },
+  "val": {
+   "count": 18,
+   "topn": 12,
+   "rate": 6,
+   "series": 6,
+   "clarify": 4,
+   "table": 3
+  },
+  "test": {
+   "count": 21,
+   "topn": 9,
+   "rate": 9,
+   "series": 6,
+   "clarify": 4,
+   "table": 1
+  }
+ },
+ "baseline_harness_digest": "fda4ac5e875f17f60d5e71e2e05434963e870efedfa9739bfda896feac1211c5"
+}

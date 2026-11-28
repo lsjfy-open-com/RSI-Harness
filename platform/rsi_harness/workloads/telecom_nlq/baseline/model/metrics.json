@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "note": "KPI name -> SQL expression per vendor. Baseline only knows vendorA.",
+  "metrics": {
+    "drop_rate": {"zh": "掉线率", "unit": "%", "sql": {"vendorA": "100.0 * SUM(a_erab_drop) / SUM(a_rrc_estab_succ)"}},
+    "ho_succ_rate": {"zh": "切换成功率", "unit": "%", "sql": {"vendorA": "100.0 * SUM(a_ho_succ) / SUM(a_ho_att)"}}
+  }
+}

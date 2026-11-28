@@ -1,0 +1,1055 @@
+{
+ "split": "train",
+ "note": "one train task per template, with its gold; test/val gold is not shown",
+ "count": 10,
+ "tasks": [
+  {
+   "task_id": "tnlq-alarm_count_city-CT03-all-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市3 2026-10-01 全天 发生的小区退服告警共有多少条？"
+   },
+   "gold": {
+    "columns": [
+     "alarm_count"
+    ],
+    "result": [
+     [
+      16
+     ]
+    ],
+    "sql": "SELECT COUNT(*) AS alarm_count FROM alarm a JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-02 00:00:00' AND a.alarm_code IN ('7712', 'NR_ALARM_0x2A')",
+    "value": 16
+   },
+   "tags": [
+    "scope",
+    "terminology"
+   ],
+   "meta": {
+    "cluster": "alarm_count_city/CT03/all",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "codes": [
+      "7712",
+      "NR_ALARM_0x2A"
+     ],
+     "grain": null,
+     "kind": "count",
+     "min_rows": 1,
+     "range": null,
+     "scope": {
+      "ids": [
+       "CT03"
+      ],
+      "level": "city"
+     },
+     "time_window": {
+      "end": "2026-10-02 00:00:00",
+      "start": "2026-10-01 00:00:00"
+     },
+     "unit": "条",
+     "variant": "all"
+    },
+    "template": "alarm_count_city",
+    "time_sensitive": false
+   },
+   "output": {
+    "sql": "SELECT COUNT(*) AS alarm_count FROM alarm a JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-02 00:00:00' AND a.alarm_code IN ('7712', 'NR_ALARM_0x2A')",
+    "columns": [
+     "alarm_count"
+    ],
+    "rows": [
+     [
+      16
+     ]
+    ],
+    "answer": {
+     "value": 16,
+     "unit": "条",
+     "kind": "count"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 00:00:00",
+      "end": "2026-10-02 00:00:00"
+     },
+     "grain": null,
+     "scope": {
+      "level": "city",
+      "ids": [
+       "CT03"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-topn_boards-CT02-top3_sev2-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市2 2026-10-01 00:00 至 08:00 严重告警（severity 为 1 或 2）数量最多的前 3 块单板分别是什么？（数量相同时按单板编号升序排列）"
+   },
+   "gold": {
+    "columns": [
+     "board_id",
+     "alarm_count"
+    ],
+    "result": [
+     [
+      "BD00023",
+      10
+     ],
+     [
+      "BD00022",
+      2
+     ],
+     [
+      "BD00029",
+      2
+     ]
+    ],
+    "sql": "SELECT a.board_id, COUNT(*) AS alarm_count FROM alarm a JOIN cm_board b ON b.board_id = a.board_id JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id IN ('CT02') AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-01 08:00:00' AND a.board_id IS NOT NULL AND a.severity <= 2 GROUP BY a.board_id ORDER BY alarm_count DESC, a.board_id LIMIT 3",
+    "value": [
+     "BD00023",
+     "BD00022",
+     "BD00029"
+    ]
+   },
+   "tags": [
+    "scope",
+    "time"
+   ],
+   "meta": {
+    "cluster": "topn_boards/CT02/top3_sev2",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "grain": null,
+     "kind": "topn",
+     "min_rows": 3,
+     "n": 3,
+     "range": null,
+     "scope": {
+      "ids": [
+       "CT02"
+      ],
+      "level": "city"
+     },
+     "time_window": {
+      "end": "2026-10-01 08:00:00",
+      "start": "2026-10-01 00:00:00"
+     },
+     "unit": "条"
+    },
+    "template": "topn_boards",
+    "time_sensitive": true
+   },
+   "output": {
+    "sql": "SELECT a.board_id, COUNT(*) AS alarm_count FROM alarm a JOIN cm_board b ON b.board_id = a.board_id JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id IN ('CT02') AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-01 08:00:00' AND a.board_id IS NOT NULL AND a.severity <= 2 GROUP BY a.board_id ORDER BY alarm_count DESC, a.board_id LIMIT 3",
+    "columns": [
+     "board_id",
+     "alarm_count"
+    ],
+    "rows": [
+     [
+      "BD00023",
+      10
+     ],
+     [
+      "BD00022",
+      2
+     ],
+     [
+      "BD00029",
+      2
+     ]
+    ],
+    "answer": {
+     "value": [
+      "BD00023",
+      "BD00022",
+      "BD00029"
+     ],
+     "unit": "条",
+     "kind": "topn"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 00:00:00",
+      "end": "2026-10-01 08:00:00"
+     },
+     "grain": null,
+     "scope": {
+      "level": "city",
+      "ids": [
+       "CT02"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-kpi_rate-ST005-drop_rate-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "站点005 2026-10-01 全天 的掉线率是多少？"
+   },
+   "gold": {
+    "columns": [
+     "drop_rate"
+    ],
+    "result": [
+     [
+      0.43017824546333083
+     ]
+    ],
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST005') AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+    "value": 0.43017824546333083
+   },
+   "tags": [
+    "kpi_formula",
+    "scope",
+    "terminology"
+   ],
+   "meta": {
+    "cluster": "kpi_rate/ST005/drop_rate",
+    "cross_vendor": true,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "cross_vendor": true,
+     "grain": null,
+     "kind": "rate",
+     "kpi": "drop_rate",
+     "min_rows": 1,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "scope": {
+      "ids": [
+       "ST005"
+      ],
+      "level": "site"
+     },
+     "time_window": {
+      "end": "2026-10-02 00:00:00",
+      "start": "2026-10-01 00:00:00"
+     },
+     "unit": "%"
+    },
+    "template": "kpi_rate"
+   },
+   "output": {
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST005') AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+    "columns": [
+     "drop_rate"
+    ],
+    "rows": [
+     [
+      0.43017824546333083
+     ]
+    ],
+    "answer": {
+     "value": 0.43017824546333083,
+     "unit": "%",
+     "kind": "rate"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 00:00:00",
+      "end": "2026-10-02 00:00:00"
+     },
+     "grain": "15min",
+     "scope": {
+      "level": "site",
+      "ids": [
+       "ST005"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-kpi_series_hour-ST001-dl_gb-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "站点001 2026-10-02 09:00 至 17:00 每小时的下行流量（GB）是多少？请按小时给出时间序列。"
+   },
+   "gold": {
+    "columns": [
+     "hour",
+     "dl_gb"
+    ],
+    "result": [
+     [
+      "2026-10-02 09",
+      9.344
+     ],
+     [
+      "2026-10-02 10",
+      10.406
+     ],
+     [
+      "2026-10-02 11",
+      11.002
+     ],
+     [
+      "2026-10-02 12",
+      12.572
+     ],
+     [
+      "2026-10-02 13",
+      12.431000000000001
+     ],
+     [
+      "2026-10-02 14",
+      12.613
+     ],
+     [
+      "2026-10-02 15",
+      12.444
+     ],
+     [
+      "2026-10-02 16",
+      11.587
+     ]
+    ],
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT substr(k.period_start, 1, 13) AS hour, SUM(k.dl_gb) AS dl_gb FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST001') AND k.period_start >= '2026-10-02 09:00:00' AND k.period_start < '2026-10-02 17:00:00' GROUP BY hour ORDER BY hour",
+    "value": null
+   },
+   "tags": [
+    "kpi_formula",
+    "terminology",
+    "time"
+   ],
+   "meta": {
+    "cluster": "kpi_series_hour/ST001/dl_gb",
+    "cross_vendor": true,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "cross_vendor": true,
+     "grain": "hour",
+     "kind": "series",
+     "kpi": "dl_gb",
+     "min_rows": 8,
+     "range": null,
+     "scope": {
+      "ids": [
+       "ST001"
+      ],
+      "level": "site"
+     },
+     "time_window": {
+      "end": "2026-10-02 17:00:00",
+      "start": "2026-10-02 09:00:00"
+     },
+     "unit": "GB"
+    },
+    "template": "kpi_series_hour",
+    "time_sensitive": true
+   },
+   "output": {
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT substr(k.period_start, 1, 13) AS hour, SUM(k.dl_gb) AS dl_gb FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST001') AND k.period_start >= '2026-10-02 09:00:00' AND k.period_start < '2026-10-02 17:00:00' GROUP BY hour ORDER BY hour",
+    "columns": [
+     "hour",
+     "dl_gb"
+    ],
+    "rows": [
+     [
+      "2026-10-02 09",
+      9.344
+     ],
+     [
+      "2026-10-02 10",
+      10.406
+     ],
+     [
+      "2026-10-02 11",
+      11.002
+     ],
+     [
+      "2026-10-02 12",
+      12.572
+     ],
+     [
+      "2026-10-02 13",
+      12.431000000000001
+     ],
+     [
+      "2026-10-02 14",
+      12.613
+     ],
+     [
+      "2026-10-02 15",
+      12.444
+     ],
+     [
+      "2026-10-02 16",
+      11.587
+     ]
+    ],
+    "answer": {
+     "value": null,
+     "unit": "GB",
+     "kind": "series"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-02 09:00:00",
+      "end": "2026-10-02 17:00:00"
+     },
+     "grain": "hour",
+     "scope": {
+      "level": "site",
+      "ids": [
+       "ST001"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-province_aggregate-dl_gb-eNB-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "全省 2026-10-02 08:00 至 16:00 eNB 小区的下行流量总和是多少？"
+   },
+   "gold": {
+    "columns": [
+     "total"
+    ],
+    "result": [
+     [
+      362.518
+     ]
+    ],
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT SUM(k.dl_gb) AS total FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE k.period_start >= '2026-10-02 08:00:00' AND k.period_start < '2026-10-02 16:00:00' AND n.ne_type = 'eNB'",
+    "value": 362.518
+   },
+   "tags": [
+    "hierarchy",
+    "scope",
+    "terminology"
+   ],
+   "meta": {
+    "cluster": "province_aggregate/dl_gb/eNB",
+    "cross_vendor": true,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "cross_vendor": true,
+     "filter": "eNB",
+     "grain": null,
+     "kind": "count",
+     "metric": "dl_gb",
+     "min_rows": 1,
+     "range": null,
+     "scope": {
+      "ids": [
+       "P01"
+      ],
+      "level": "province"
+     },
+     "time_window": {
+      "end": "2026-10-02 16:00:00",
+      "start": "2026-10-02 08:00:00"
+     },
+     "unit": "GB"
+    },
+    "template": "province_aggregate"
+   },
+   "output": {
+    "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT SUM(k.dl_gb) AS total FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE k.period_start >= '2026-10-02 08:00:00' AND k.period_start < '2026-10-02 16:00:00' AND n.ne_type = 'eNB'",
+    "columns": [
+     "total"
+    ],
+    "rows": [
+     [
+      362.518
+     ]
+    ],
+    "answer": {
+     "value": 362.518,
+     "unit": "GB",
+     "kind": "count"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-02 08:00:00",
+      "end": "2026-10-02 16:00:00"
+     },
+     "grain": "15min",
+     "scope": {
+      "level": "province",
+      "ids": [
+       "P01"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-kpi_data_quality-CL000003-2026-10-01-dup_rate-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "小区 站点000-gNB-C4 2026-10-01 全天 的掉线率是多少？（性能计数器表有重复上报的记录，请先去重再计算）"
+   },
+   "gold": {
+    "columns": [
+     "drop_rate"
+    ],
+    "result": [
+     [
+      0.34957513176293425
+     ]
+    ],
+    "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_rrc_estab_succ AS rrc_estab_succ, a_erab_drop AS erab_drop FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_rrc_estab_succ AS rrc_estab_succ, b_erab_drop AS erab_drop FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE c.cell_id = 'CL000003' AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+    "value": 0.34957513176293425
+   },
+   "tags": [
+    "data_quality",
+    "kpi_formula"
+   ],
+   "meta": {
+    "cluster": "kpi_data_quality/CL000003/2026-10-01/dup_rate",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "defect": "kpi_duplicate",
+     "grain": null,
+     "hinted": true,
+     "kind": "rate",
+     "min_rows": 1,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "scope": {
+      "ids": [
+       "CL000003"
+      ],
+      "level": "cell"
+     },
+     "time_window": {
+      "end": "2026-10-02 00:00:00",
+      "start": "2026-10-01 00:00:00"
+     },
+     "unit": "%",
+     "variant": "dup_rate"
+    },
+    "template": "kpi_data_quality"
+   },
+   "output": {
+    "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_rrc_estab_succ AS rrc_estab_succ, a_erab_drop AS erab_drop FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_rrc_estab_succ AS rrc_estab_succ, b_erab_drop AS erab_drop FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE c.cell_id = 'CL000003' AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+    "columns": [
+     "drop_rate"
+    ],
+    "rows": [
+     [
+      0.34957513176293425
+     ]
+    ],
+    "answer": {
+     "value": 0.34957513176293425,
+     "unit": "%",
+     "kind": "rate"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 00:00:00",
+      "end": "2026-10-02 00:00:00"
+     },
+     "grain": "15min",
+     "scope": {
+      "level": "cell",
+      "ids": [
+       "CL000003"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-clarify-CT02-no_time-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市2 的告警总数是多少？"
+   },
+   "gold": {
+    "columns": [],
+    "result": [],
+    "sql": null,
+    "value": null
+   },
+   "tags": [
+    "clarification_needed"
+   ],
+   "meta": {
+    "cluster": "clarify/CT02/no_time",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "abstain": true,
+     "children_ids": null,
+     "grain": null,
+     "kind": null,
+     "min_rows": 1,
+     "missing": [
+      "time_window"
+     ],
+     "range": null,
+     "scope": null,
+     "time_window": null,
+     "unit": null,
+     "variant": "no_time"
+    },
+    "template": "clarify"
+   },
+   "output": {
+    "sql": null,
+    "columns": [],
+    "rows": [],
+    "answer": {
+     "value": null,
+     "unit": null,
+     "kind": null
+    },
+    "abstained": true,
+    "clarification": "请提供时间范围和对象范围",
+    "error": null,
+    "query": {
+     "time_window": null,
+     "grain": null,
+     "scope": {
+      "level": null,
+      "ids": null
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": null,
+    "clarification_ok": 1.0,
+    "silent_error": 0.0,
+    "abstained": 1.0
+   }
+  },
+  {
+   "task_id": "tnlq-incident_worst_cell-F000289-drop_delta-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市1 在 2026-10-03 01:30:00 至 2026-10-03 04:30:00 期间，哪个小区的掉线率恶化最严重？（以该小区窗口内与窗口外的差值衡量，取绝对差值最大的小区）"
+   },
+   "gold": {
+    "columns": [
+     "cell_id",
+     "rate_in",
+     "rate_out",
+     "delta"
+    ],
+    "result": [
+     [
+      "CL000020",
+      4.929895974672094,
+      0.4871213132256773,
+      4.442774661446417
+     ]
+    ],
+    "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n),\nw AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start >= '2026-10-03 01:30:00' AND period_start < '2026-10-03 04:30:00' GROUP BY cell_id),\no AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start < '2026-10-03 01:30:00' OR period_start >= '2026-10-03 04:30:00' GROUP BY cell_id)\nSELECT w.cell_id, 100.0 * w.d / w.s AS rate_in, 100.0 * o.d / o.s AS rate_out, (100.0 * w.d / w.s) - (100.0 * o.d / o.s) AS delta\nFROM w JOIN o ON o.cell_id = w.cell_id JOIN cm_cell c ON c.cell_id = w.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id\nWHERE s.city_id = 'CT01' ORDER BY delta DESC, w.cell_id LIMIT 1",
+    "value": [
+     "CL000020"
+    ]
+   },
+   "tags": [
+    "kpi_formula",
+    "scope",
+    "terminology"
+   ],
+   "meta": {
+    "cluster": "incident_worst_cell/F000289/drop_delta",
+    "cross_vendor": true,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "cross_vendor": true,
+     "grain": null,
+     "incident": {
+      "cell_id": "CL000020",
+      "incident_id": "F000289",
+      "root_cause": "hardware_degradation"
+     },
+     "kind": "topn",
+     "min_rows": 1,
+     "n": 1,
+     "range": null,
+     "scope": {
+      "ids": [
+       "CT01"
+      ],
+      "level": "city"
+     },
+     "time_window": {
+      "end": "2026-10-03 04:30:00",
+      "start": "2026-10-03 01:30:00"
+     },
+     "unit": "%",
+     "variant": "drop_delta"
+    },
+    "template": "incident_worst_cell",
+    "time_sensitive": false
+   },
+   "output": {
+    "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n),\nw AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start >= '2026-10-03 01:30:00' AND period_start < '2026-10-03 04:30:00' GROUP BY cell_id),\no AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start < '2026-10-03 01:30:00' OR period_start >= '2026-10-03 04:30:00' GROUP BY cell_id)\nSELECT w.cell_id, 100.0 * w.d / w.s AS rate_in, 100.0 * o.d / o.s AS rate_out, (100.0 * w.d / w.s) - (100.0 * o.d / o.s) AS delta\nFROM w JOIN o ON o.cell_id = w.cell_id JOIN cm_cell c ON c.cell_id = w.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id\nWHERE s.city_id = 'CT01' ORDER BY delta DESC, w.cell_id LIMIT 1",
+    "columns": [
+     "cell_id",
+     "rate_in",
+     "rate_out",
+     "delta"
+    ],
+    "rows": [
+     [
+      "CL000020",
+      4.929895974672094,
+      0.4871213132256773,
+      4.442774661446417
+     ]
+    ],
+    "answer": {
+     "value": [
+      "CL000020"
+     ],
+     "unit": "%",
+     "kind": "topn"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-03 01:30:00",
+      "end": "2026-10-03 04:30:00"
+     },
+     "grain": "15min",
+     "scope": {
+      "level": "city",
+      "ids": [
+       "CT01"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-ticket_count_city-CT03-open-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市3 2026-10-01 全天 创建的工单共有多少张？（只算截至数据截止仍未关闭的工单，即 status = 'open'）"
+   },
+   "gold": {
+    "columns": [
+     "ticket_count"
+    ],
+    "result": [
+     [
+      11
+     ]
+    ],
+    "sql": "SELECT COUNT(*) AS ticket_count FROM ticket t JOIN cm_ne n ON n.ne_id = t.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND t.created_time >= '2026-10-01 00:00:00' AND t.created_time < '2026-10-02 00:00:00' AND t.status = 'open'",
+    "value": 11
+   },
+   "tags": [
+    "scope",
+    "time"
+   ],
+   "meta": {
+    "cluster": "ticket_count_city/CT03/open",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": null,
+     "grain": null,
+     "kind": "count",
+     "min_rows": 1,
+     "range": null,
+     "scope": {
+      "ids": [
+       "CT03"
+      ],
+      "level": "city"
+     },
+     "time_window": {
+      "end": "2026-10-02 00:00:00",
+      "start": "2026-10-01 00:00:00"
+     },
+     "unit": "张"
+    },
+    "template": "ticket_count_city",
+    "time_sensitive": true
+   },
+   "output": {
+    "sql": "SELECT COUNT(*) AS ticket_count FROM ticket t JOIN cm_ne n ON n.ne_id = t.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND t.created_time >= '2026-10-01 00:00:00' AND t.created_time < '2026-10-02 00:00:00' AND t.status = 'open'",
+    "columns": [
+     "ticket_count"
+    ],
+    "rows": [
+     [
+      11
+     ]
+    ],
+    "answer": {
+     "value": 11,
+     "unit": "张",
+     "kind": "count"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 00:00:00",
+      "end": "2026-10-02 00:00:00"
+     },
+     "grain": null,
+     "scope": {
+      "level": "city",
+      "ids": [
+       "CT03"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  },
+  {
+   "task_id": "tnlq-site_alarm_table-CT02-all-0",
+   "split": "train",
+   "input": {
+    "domain": "telecom_nlq",
+    "language": "zh",
+    "question": "城市2 2026-10-01 08:00 至 09:00 各站点分别发生了多少条告警？请列出每个站点的告警数量，没有告警的站点也要列出，数量记为 0。"
+   },
+   "gold": {
+    "columns": [
+     "site_id",
+     "site_name",
+     "alarm_count"
+    ],
+    "result": [
+     [
+      "ST004",
+      "站点004",
+      1
+     ],
+     [
+      "ST005",
+      "站点005",
+      0
+     ],
+     [
+      "ST006",
+      "站点006",
+      1
+     ],
+     [
+      "ST007",
+      "站点007",
+      0
+     ]
+    ],
+    "sql": "SELECT s.site_id, s.site_name, COUNT(a.alarm_id) AS alarm_count FROM cm_site s LEFT JOIN cm_ne n ON n.site_id = s.site_id LEFT JOIN alarm a ON a.ne_id = n.ne_id AND a.start_time >= '2026-10-01 08:00:00' AND a.start_time < '2026-10-01 09:00:00' WHERE s.city_id = 'CT02' GROUP BY s.site_id ORDER BY s.site_id",
+    "value": null
+   },
+   "tags": [
+    "hierarchy",
+    "scope",
+    "time"
+   ],
+   "meta": {
+    "cluster": "site_alarm_table/CT02/all",
+    "cross_vendor": false,
+    "domain": "telecom_nlq",
+    "expected": {
+     "children_ids": [
+      "ST004",
+      "ST005",
+      "ST006",
+      "ST007"
+     ],
+     "grain": null,
+     "kind": "table",
+     "min_rows": 4,
+     "range": null,
+     "scope": {
+      "ids": [
+       "CT02"
+      ],
+      "level": "city"
+     },
+     "sev": false,
+     "time_window": {
+      "end": "2026-10-01 09:00:00",
+      "start": "2026-10-01 08:00:00"
+     },
+     "unit": "条"
+    },
+    "template": "site_alarm_table",
+    "time_sensitive": true
+   },
+   "output": {
+    "sql": "SELECT s.site_id, s.site_name, COUNT(a.alarm_id) AS alarm_count FROM cm_site s LEFT JOIN cm_ne n ON n.site_id = s.site_id LEFT JOIN alarm a ON a.ne_id = n.ne_id AND a.start_time >= '2026-10-01 08:00:00' AND a.start_time < '2026-10-01 09:00:00' WHERE s.city_id = 'CT02' GROUP BY s.site_id ORDER BY s.site_id",
+    "columns": [
+     "site_id",
+     "site_name",
+     "alarm_count"
+    ],
+    "rows": [
+     [
+      "ST004",
+      "站点004",
+      1
+     ],
+     [
+      "ST005",
+      "站点005",
+      0
+     ],
+     [
+      "ST006",
+      "站点006",
+      1
+     ],
+     [
+      "ST007",
+      "站点007",
+      0
+     ]
+    ],
+    "answer": {
+     "value": null,
+     "unit": "条",
+     "kind": "table"
+    },
+    "abstained": false,
+    "clarification": null,
+    "error": null,
+    "query": {
+     "time_window": {
+      "start": "2026-10-01 08:00:00",
+      "end": "2026-10-01 09:00:00"
+     },
+     "grain": null,
+     "scope": {
+      "level": "city",
+      "ids": [
+       "CT02"
+      ]
+     }
+    }
+   },
+   "scores": {
+    "score": 1.0,
+    "ex_match": 1.0,
+    "clarification_ok": null,
+    "silent_error": 0.0,
+    "abstained": 0.0
+   }
+  }
+ ]
+}

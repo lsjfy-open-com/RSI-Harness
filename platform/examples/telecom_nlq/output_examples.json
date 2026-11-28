@@ -1,0 +1,679 @@
+[
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-alarm_count_city-CT03-all-0",
+  "output": {
+   "sql": "SELECT COUNT(*) AS alarm_count FROM alarm a JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-02 00:00:00' AND a.alarm_code IN ('7712', 'NR_ALARM_0x2A')",
+   "columns": [
+    "alarm_count"
+   ],
+   "rows": [
+    [
+     16
+    ]
+   ],
+   "answer": {
+    "value": 16,
+    "unit": "条",
+    "kind": "count"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 00:00:00",
+     "end": "2026-10-02 00:00:00"
+    },
+    "grain": null,
+    "scope": {
+     "level": "city",
+     "ids": [
+      "CT03"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-topn_boards-CT02-top3_sev2-0",
+  "output": {
+   "sql": "SELECT a.board_id, COUNT(*) AS alarm_count FROM alarm a JOIN cm_board b ON b.board_id = a.board_id JOIN cm_ne n ON n.ne_id = a.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id IN ('CT02') AND a.start_time >= '2026-10-01 00:00:00' AND a.start_time < '2026-10-01 08:00:00' AND a.board_id IS NOT NULL AND a.severity <= 2 GROUP BY a.board_id ORDER BY alarm_count DESC, a.board_id LIMIT 3",
+   "columns": [
+    "board_id",
+    "alarm_count"
+   ],
+   "rows": [
+    [
+     "BD00023",
+     10
+    ],
+    [
+     "BD00022",
+     2
+    ],
+    [
+     "BD00029",
+     2
+    ]
+   ],
+   "answer": {
+    "value": [
+     "BD00023",
+     "BD00022",
+     "BD00029"
+    ],
+    "unit": "条",
+    "kind": "topn"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 00:00:00",
+     "end": "2026-10-01 08:00:00"
+    },
+    "grain": null,
+    "scope": {
+     "level": "city",
+     "ids": [
+      "CT02"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-kpi_rate-ST005-drop_rate-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST005') AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+   "columns": [
+    "drop_rate"
+   ],
+   "rows": [
+    [
+     0.43017824546333083
+    ]
+   ],
+   "answer": {
+    "value": 0.43017824546333083,
+    "unit": "%",
+    "kind": "rate"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 00:00:00",
+     "end": "2026-10-02 00:00:00"
+    },
+    "grain": "15min",
+    "scope": {
+     "level": "site",
+     "ids": [
+      "ST005"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-kpi_series_hour-ST001-dl_gb-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT substr(k.period_start, 1, 13) AS hour, SUM(k.dl_gb) AS dl_gb FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST001') AND k.period_start >= '2026-10-02 09:00:00' AND k.period_start < '2026-10-02 17:00:00' GROUP BY hour ORDER BY hour",
+   "columns": [
+    "hour",
+    "dl_gb"
+   ],
+   "rows": [
+    [
+     "2026-10-02 09",
+     9.344
+    ],
+    [
+     "2026-10-02 10",
+     10.406
+    ],
+    [
+     "2026-10-02 11",
+     11.002
+    ],
+    [
+     "2026-10-02 12",
+     12.572
+    ],
+    [
+     "2026-10-02 13",
+     12.431000000000001
+    ],
+    [
+     "2026-10-02 14",
+     12.613
+    ],
+    [
+     "2026-10-02 15",
+     12.444
+    ],
+    [
+     "2026-10-02 16",
+     11.587
+    ]
+   ],
+   "answer": {
+    "value": null,
+    "unit": "GB",
+    "kind": "series"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-02 09:00:00",
+     "end": "2026-10-02 17:00:00"
+    },
+    "grain": "hour",
+    "scope": {
+     "level": "site",
+     "ids": [
+      "ST001"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-province_aggregate-dl_gb-eNB-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT SUM(k.dl_gb) AS total FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE k.period_start >= '2026-10-02 08:00:00' AND k.period_start < '2026-10-02 16:00:00' AND n.ne_type = 'eNB'",
+   "columns": [
+    "total"
+   ],
+   "rows": [
+    [
+     362.518
+    ]
+   ],
+   "answer": {
+    "value": 362.518,
+    "unit": "GB",
+    "kind": "count"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-02 08:00:00",
+     "end": "2026-10-02 16:00:00"
+    },
+    "grain": "15min",
+    "scope": {
+     "level": "province",
+     "ids": [
+      "P01"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-kpi_data_quality-CL000003-2026-10-01-dup_rate-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_rrc_estab_succ AS rrc_estab_succ, a_erab_drop AS erab_drop FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_rrc_estab_succ AS rrc_estab_succ, b_erab_drop AS erab_drop FROM kpi_b\n)\nSELECT 100.0 * SUM(k.erab_drop) / SUM(k.rrc_estab_succ) AS drop_rate FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE c.cell_id = 'CL000003' AND k.period_start >= '2026-10-01 00:00:00' AND k.period_start < '2026-10-02 00:00:00'",
+   "columns": [
+    "drop_rate"
+   ],
+   "rows": [
+    [
+     0.34957513176293425
+    ]
+   ],
+   "answer": {
+    "value": 0.34957513176293425,
+    "unit": "%",
+    "kind": "rate"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 00:00:00",
+     "end": "2026-10-02 00:00:00"
+    },
+    "grain": "15min",
+    "scope": {
+     "level": "cell",
+     "ids": [
+      "CL000003"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-clarify-CT02-no_time-0",
+  "output": {
+   "sql": null,
+   "columns": [],
+   "rows": [],
+   "answer": {
+    "value": null,
+    "unit": null,
+    "kind": null
+   },
+   "abstained": true,
+   "clarification": "请提供时间范围和对象范围",
+   "error": null,
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": null,
+   "clarification_ok": 1.0,
+   "silent_error": 0.0,
+   "abstained": 1.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-incident_worst_cell-F000289-drop_delta-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT DISTINCT cell_id, period_start, a_erab_drop AS erab_drop, a_rrc_estab_succ AS rrc_estab_succ FROM kpi_a\n  UNION ALL\n  SELECT DISTINCT cell_id, period_start, b_erab_drop AS erab_drop, b_rrc_estab_succ AS rrc_estab_succ FROM kpi_b\n),\nw AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start >= '2026-10-03 01:30:00' AND period_start < '2026-10-03 04:30:00' GROUP BY cell_id),\no AS (SELECT cell_id, SUM(erab_drop) AS d, SUM(rrc_estab_succ) AS s FROM k WHERE period_start < '2026-10-03 01:30:00' OR period_start >= '2026-10-03 04:30:00' GROUP BY cell_id)\nSELECT w.cell_id, 100.0 * w.d / w.s AS rate_in, 100.0 * o.d / o.s AS rate_out, (100.0 * w.d / w.s) - (100.0 * o.d / o.s) AS delta\nFROM w JOIN o ON o.cell_id = w.cell_id JOIN cm_cell c ON c.cell_id = w.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id\nWHERE s.city_id = 'CT01' ORDER BY delta DESC, w.cell_id LIMIT 1",
+   "columns": [
+    "cell_id",
+    "rate_in",
+    "rate_out",
+    "delta"
+   ],
+   "rows": [
+    [
+     "CL000020",
+     4.929895974672094,
+     0.4871213132256773,
+     4.442774661446417
+    ]
+   ],
+   "answer": {
+    "value": [
+     "CL000020"
+    ],
+    "unit": "%",
+    "kind": "topn"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-03 01:30:00",
+     "end": "2026-10-03 04:30:00"
+    },
+    "grain": "15min",
+    "scope": {
+     "level": "city",
+     "ids": [
+      "CT01"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-ticket_count_city-CT03-open-0",
+  "output": {
+   "sql": "SELECT COUNT(*) AS ticket_count FROM ticket t JOIN cm_ne n ON n.ne_id = t.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE s.city_id = 'CT03' AND t.created_time >= '2026-10-01 00:00:00' AND t.created_time < '2026-10-02 00:00:00' AND t.status = 'open'",
+   "columns": [
+    "ticket_count"
+   ],
+   "rows": [
+    [
+     11
+    ]
+   ],
+   "answer": {
+    "value": 11,
+    "unit": "张",
+    "kind": "count"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 00:00:00",
+     "end": "2026-10-02 00:00:00"
+    },
+    "grain": null,
+    "scope": {
+     "level": "city",
+     "ids": [
+      "CT03"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "correct_gold_sql",
+  "task_id": "tnlq-site_alarm_table-CT02-all-0",
+  "output": {
+   "sql": "SELECT s.site_id, s.site_name, COUNT(a.alarm_id) AS alarm_count FROM cm_site s LEFT JOIN cm_ne n ON n.site_id = s.site_id LEFT JOIN alarm a ON a.ne_id = n.ne_id AND a.start_time >= '2026-10-01 08:00:00' AND a.start_time < '2026-10-01 09:00:00' WHERE s.city_id = 'CT02' GROUP BY s.site_id ORDER BY s.site_id",
+   "columns": [
+    "site_id",
+    "site_name",
+    "alarm_count"
+   ],
+   "rows": [
+    [
+     "ST004",
+     "站点004",
+     1
+    ],
+    [
+     "ST005",
+     "站点005",
+     0
+    ],
+    [
+     "ST006",
+     "站点006",
+     1
+    ],
+    [
+     "ST007",
+     "站点007",
+     0
+    ]
+   ],
+   "answer": {
+    "value": null,
+    "unit": "条",
+    "kind": "table"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": {
+     "start": "2026-10-01 08:00:00",
+     "end": "2026-10-01 09:00:00"
+    },
+    "grain": null,
+    "scope": {
+     "level": "city",
+     "ids": [
+      "CT02"
+     ]
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": 1.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "clarification_expected",
+  "task_id": "tnlq-clarify-ST009-relative_time-0",
+  "output": {
+   "sql": null,
+   "columns": [],
+   "rows": [],
+   "answer": {
+    "value": null,
+    "unit": null,
+    "kind": null
+   },
+   "abstained": true,
+   "clarification": "请提供时间范围和对象范围",
+   "error": null,
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 1.0,
+   "ex_match": null,
+   "clarification_ok": 1.0,
+   "silent_error": 0.0,
+   "abstained": 1.0
+  }
+ },
+ {
+  "case": "wrong_confident_answer_silent_error",
+  "task_id": "tnlq-alarm_count_city-CT03-all-0",
+  "output": {
+   "sql": "SELECT COUNT(*) AS n FROM alarm",
+   "columns": [
+    "n"
+   ],
+   "rows": [
+    [
+     17
+    ]
+   ],
+   "answer": {
+    "value": 17,
+    "unit": "条",
+    "kind": "count"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 0.0,
+   "ex_match": 0.0,
+   "clarification_ok": null,
+   "silent_error": 1.0,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "abstained_on_a_query_task",
+  "task_id": "tnlq-alarm_count_city-CT03-all-0",
+  "output": {
+   "sql": null,
+   "columns": [],
+   "rows": [],
+   "answer": {
+    "value": null,
+    "unit": null,
+    "kind": null
+   },
+   "abstained": true,
+   "clarification": "哪个城市？",
+   "error": null,
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 0.0,
+   "ex_match": 0.0,
+   "clarification_ok": null,
+   "silent_error": 0.0,
+   "abstained": 1.0
+  }
+ },
+ {
+  "case": "no_submit",
+  "task_id": "tnlq-alarm_count_city-CT03-all-0",
+  "output": {
+   "sql": null,
+   "columns": [],
+   "rows": [],
+   "answer": {
+    "value": null,
+    "unit": null,
+    "kind": null
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": "no_tool_call",
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 0.0,
+   "ex_match": null,
+   "clarification_ok": null,
+   "silent_error": null,
+   "abstained": 0.0
+  }
+ },
+ {
+  "case": "truncated_series",
+  "task_id": "tnlq-kpi_series_hour-ST001-dl_gb-0",
+  "output": {
+   "sql": "WITH k AS (\n  SELECT cell_id, period_start, a_dl_gb AS dl_gb FROM kpi_a\n  UNION ALL\n  SELECT cell_id, period_start, b_dl_gb AS dl_gb FROM kpi_b\n)\nSELECT substr(k.period_start, 1, 13) AS hour, SUM(k.dl_gb) AS dl_gb FROM k JOIN cm_cell c ON c.cell_id = k.cell_id JOIN cm_board b ON b.board_id = c.board_id JOIN cm_ne n ON n.ne_id = b.ne_id JOIN cm_site s ON s.site_id = n.site_id WHERE n.site_id IN ('ST001') AND k.period_start >= '2026-10-02 09:00:00' AND k.period_start < '2026-10-02 17:00:00' GROUP BY hour ORDER BY hour",
+   "columns": [
+    "hour",
+    "dl_gb"
+   ],
+   "rows": [
+    [
+     "2026-10-02 09",
+     9.344
+    ],
+    [
+     "2026-10-02 10",
+     10.406
+    ],
+    [
+     "2026-10-02 11",
+     11.002
+    ],
+    [
+     "2026-10-02 12",
+     12.572
+    ]
+   ],
+   "answer": {
+    "value": null,
+    "unit": "GB",
+    "kind": "series"
+   },
+   "abstained": false,
+   "clarification": null,
+   "error": null,
+   "query": {
+    "time_window": null,
+    "grain": null,
+    "scope": {
+     "level": null,
+     "ids": null
+    }
+   }
+  },
+  "scores": {
+   "score": 0.0,
+   "ex_match": 0.0,
+   "clarification_ok": null,
+   "silent_error": 1.0,
+   "abstained": 0.0
+  },
+  "note": "first four rows of a longer gold series"
+ }
+]

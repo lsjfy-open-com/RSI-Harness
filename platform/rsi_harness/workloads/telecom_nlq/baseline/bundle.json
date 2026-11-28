@@ -1,0 +1,49 @@
+{
+  "artifacts": {},
+  "entrypoint": [
+    "python3",
+    "-c",
+    "import rsi_harness.workloads.telecom_nlq.agent"
+  ],
+  "evolvable": [
+    "prompt.md",
+    "knowledge/**",
+    "skills/**",
+    "model/**",
+    "tools.json",
+    "config.json"
+  ],
+  "files": {
+    "config.json": "07fa4e63f5130bece77dd6e639586ef73def4937097cf1d226680a7ac66130c7",
+    "knowledge/glossary.json": "cf6dd7cbcd4b1eec50baa75345ff1fdf2d317a8fa995d681716894518fe11b90",
+    "model/metrics.json": "5051fed9a26497a7e27b30a2375d686dc9b2e85c2ab646649fd9d3e16ccf7e76",
+    "prompt.md": "59a364b825f185c0d48384d8490e05bb5a02354b7a0a97f496e092dba4fd1e64",
+    "skills/diagnose.md": "5bbfa55c67bf4ee9b888e375aedacab39b5d1a3f3480a87033c54cb275df22c3",
+    "tools.json": "2dd3f7a91402e22730c2fc3ce821fea014a41b90915b9224861caa47f9ef6bfa"
+  },
+  "frozen": [
+    "bundle.json"
+  ],
+  "id": "telecom-nlq-baseline",
+  "kind": "agent",
+  "meta": {
+    "artifact_classes": {
+      "config.json": "budget",
+      "knowledge/**": "knowledge",
+      "model/**": "modeling",
+      "prompt.md": "instructions",
+      "skills/**": "skill",
+      "tools.json": "routing"
+    },
+    "digest": "fda4ac5e875f17f60d5e71e2e05434963e870efedfa9739bfda896feac1211c5",
+    "tools": [
+      "schema",
+      "query",
+      "submit",
+      "ask_user"
+    ]
+  },
+  "root": ".",
+  "schema_version": 1,
+  "version": "0.1.0"
+}

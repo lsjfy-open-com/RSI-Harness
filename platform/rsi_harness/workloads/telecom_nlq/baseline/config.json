@@ -1,0 +1,5 @@
+{
+  "max_steps": 12,
+  "row_limit": 200,
+  "query_timeout_s": 5
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "note": "Baseline glossary. Deliberately incomplete: vendorB alarm codes beyond the first two and the RRC setup success rate formula are missing.",
+  "terms": {
+    "退服": {"kind": "abbrev", "vendor": null, "zh": "小区退服（cell outage）：小区不可用，业务中断", "en": "cell outage"},
+    "严重告警": {"kind": "abbrev", "vendor": null, "zh": "severity 为 1（紧急）或 2（重要）的告警", "en": "critical/major alarm"},
+    "工单": {"kind": "abbrev", "vendor": null, "zh": "针对告警派发的处理单，status 为 open（未关闭）或 closed（已关闭）", "en": "work order / ticket"},
+    "7712": {"kind": "alarm_code", "vendor": "vendorA", "zh": "小区退服", "en": "cell_outage", "level": "cell"},
+    "7466": {"kind": "alarm_code", "vendor": "vendorA", "zh": "ERAB掉线率过高", "en": "erab_drop_high", "level": "cell"},
+    "6531": {"kind": "alarm_code", "vendor": "vendorA", "zh": "邻区关系异常", "en": "neighbor_relation_fail", "level": "cell"},
+    "4102": {"kind": "alarm_code", "vendor": "vendorA", "zh": "射频单元故障", "en": "rf_unit_fault", "level": "cell"},
+    "2210": {"kind": "alarm_code", "vendor": "vendorA", "zh": "单板故障", "en": "board_fault", "level": "board"},
+    "1180": {"kind": "alarm_code", "vendor": "vendorA", "zh": "单板温度过高", "en": "temperature_high", "level": "board"},
+    "3351": {"kind": "alarm_code", "vendor": "vendorA", "zh": "光功率异常", "en": "optical_power_low", "level": "board"},
+    "5903": {"kind": "alarm_code", "vendor": "vendorA", "zh": "链路中断", "en": "link_down", "level": "board"},
+    "NR_ALARM_0x2A": {"kind": "alarm_code", "vendor": "vendorB", "zh": "小区退服", "en": "cell_outage", "level": "cell"},
+    "BOARD_COMM_LOSS": {"kind": "alarm_code", "vendor": "vendorB", "zh": "单板故障", "en": "board_fault", "level": "board"},
+    "掉线率": {"kind": "kpi", "vendor": null, "zh": "ERAB掉线率", "en": "drop_rate", "formula": "100 * erab_drop / rrc_estab_succ", "unit": "%"},
+    "切换成功率": {"kind": "kpi", "vendor": null, "zh": "切换成功率", "en": "ho_succ_rate", "formula": "100 * ho_succ / ho_att", "unit": "%"},
+    "a_rrc_estab_att": {"kind": "counter", "vendor": "vendorA", "zh": "RRC连接建立请求次数"},
+    "a_rrc_estab_succ": {"kind": "counter", "vendor": "vendorA", "zh": "RRC连接建立成功次数"},
+    "a_ho_att": {"kind": "counter", "vendor": "vendorA", "zh": "切换尝试次数"},
+    "a_ho_succ": {"kind": "counter", "vendor": "vendorA", "zh": "切换成功次数"},
+    "a_erab_drop": {"kind": "counter", "vendor": "vendorA", "zh": "ERAB异常释放次数"},
+    "a_dl_gb": {"kind": "counter", "vendor": "vendorA", "zh": "下行流量（GB）"},
+    "a_ul_gb": {"kind": "counter", "vendor": "vendorA", "zh": "上行流量（GB）"},
+    "a_prb_dl_util": {"kind": "counter", "vendor": "vendorA", "zh": "下行PRB利用率（%）"},
+    "a_max_users": {"kind": "counter", "vendor": "vendorA", "zh": "最大用户数"},
+    "b_rrc_estab_att": {"kind": "counter", "vendor": "vendorB", "zh": "RRC连接建立请求次数"},
+    "b_rrc_estab_succ": {"kind": "counter", "vendor": "vendorB", "zh": "RRC连接建立成功次数"},
+    "b_dl_gb": {"kind": "counter", "vendor": "vendorB", "zh": "下行流量（GB）"}
+  }
+}
