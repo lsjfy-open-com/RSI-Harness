@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Unit tests need no secrets. The probe jobs are informational: they record what the
+# hosted runners actually provide (KVM, nested virtualisation, snapshot-capable
+# filesystems) so we stop guessing. They never fail the build.
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: false
+      - name: Python 3.12
+        working-directory: platform
+        run: uv python install 3.12 && uv venv --python 3.12 .venv
+      - name: Tests
+        working-directory: platform
+        run: PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -t .
+
+  probe:
+    name: node probe (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: false
+      - name: Python 3.12
+        working-directory: platform
+        run: uv python install 3.12 && uv venv --python 3.12 .venv
+      - name: Host facts
+        run: |
+          {
+            echo "## runner: ${{ matrix.os }}"
+            echo '```'
+            uname -a
+            echo "nproc: $(nproc)"
+            free -h | head -2
+            echo "cpu: $(grep -m1 'model name' /proc/cpuinfo || true)"
+            echo "virt flags: $(grep -m1 -o -w -E 'vmx|svm' /proc/cpuinfo || echo none)"
+            echo -n "/dev/kvm: "; ls -l /dev/kvm 2>&1 || true
+            echo "nested (kvm_intel/kvm_amd): $(cat /module/kvm_intel/nested /module/kvm_amd/nested 2>/dev/null || echo unknown)"
+            echo "docker: $(docker --version 2>&1 || echo absent)"
+            echo "filesystem: $(stat -f -c %T . 2>/dev/null || echo unknown)"
+            echo "kernel modules available: $(modinfo -F filename overlay 2>/dev/null || echo overlay: unknown)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Platform inventory (probe_host)
+        working-directory: platform
+        run: |
+          PYTHONPATH=. .venv/bin/python -m rsi_harness.sandbox.probe --output "$RUNNER_TEMP/inventory.json"
+          {
+            echo "### rsi_harness.sandbox.probe"
+            echo '```json'
+            cat "$RUNNER_TEMP/inventory.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Shell probe (probe_node.sh)
+        working-directory: platform
+        run: |
+          {
+            echo "### probe_node.sh"
+            echo '```'
+            sh scripts/probe_node.sh 2>&1 || echo "(probe_node.sh exited non-zero)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

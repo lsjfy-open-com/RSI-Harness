@@ -1,0 +1,23 @@
+# Secrets and local credentials never belong in the repository.
+.env
+*.pem
+*.key
+github_token
+*_token*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Generated data, run outputs and snapshots
+platform/data/generated/
+platform/runs/
+*.sqlite
+*.db
+*.snapshot
+
+.DS_Store
+
+# Separate clone with LFS objects; not part of this repository (see README).
+/RSI-Infra/
