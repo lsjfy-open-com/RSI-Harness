@@ -8,6 +8,8 @@ on:
 # Unit tests need no secrets. The probe jobs are informational: they record what the
 # hosted runners actually provide (KVM, nested virtualisation, snapshot-capable
 # filesystems) so we stop guessing. They never fail the build.
+# Probe output goes to the job log as well as the step summary: the summary has no
+# public API, the log does.
 permissions:
   contents: read
 
@@ -66,7 +68,7 @@ jobs:
             echo "filesystem: $(stat -f -c %T . 2>/dev/null || echo unknown)"
             echo "kernel modules available: $(modinfo -F filename overlay 2>/dev/null || echo overlay: unknown)"
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Platform inventory (probe_host)
         working-directory: platform
         run: |
@@ -76,7 +78,7 @@ jobs:
             echo '```json'
             cat "$RUNNER_TEMP/inventory.json"
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Shell probe (probe_node.sh)
         working-directory: platform
         run: |
@@ -85,4 +87,4 @@ jobs:
             echo '```'
             sh scripts/probe_node.sh 2>&1 || echo "(probe_node.sh exited non-zero)"
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
