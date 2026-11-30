@@ -101,3 +101,28 @@ jobs:
             sh scripts/probe_node.sh 2>&1 || echo "(probe_node.sh exited non-zero)"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The Docker provider against the real RSI-Infra v0.4.1 platform and the runner's Docker
+  # daemon. Unlike the probe jobs this one is a real check: a red job means the provider, the
+  # platform or the node recipe regressed. x86 only: the guest image is built for the host
+  # architecture, and the arm runner stays with the unit suite until something needs it.
+  # scripts/node_docker.sh does everything (fetch the pinned platform package, build the dataset
+  # and the guest image, run the check as root) and writes a per-check table to the step summary.
+  node-docker:
+    name: node check - Docker provider (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+      - name: Python 3.12
+        working-directory: platform
+        run: uv python install 3.12 && uv venv --python 3.12 .venv
+      - name: Docker provider against the real RSI-Infra platform
+        working-directory: platform
+        run: sh scripts/node_docker.sh
+      - name: What is left on the daemon
+        if: always()
+        run: docker ps -a --format '{{.Names}} {{.Status}}' | grep -i rsi || echo "no rsi containers"
