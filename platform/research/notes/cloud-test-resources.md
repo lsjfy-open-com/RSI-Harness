@@ -60,6 +60,11 @@
 runner 标签上，创建时间在 0.25–0.30 s 之间，并发时单个创建约 0.7–0.95 s。两次构建出的客体镜像 id 也不同，因为代码
 （`rsi_harness/` 的 `STATE` 字符串）变了；基础镜像此后按 digest 钉住（`recipes/guest/Dockerfile`）。
 
+**第三次（run `46338321519`）没有跑到检查就失败了**：拉基础镜像时 ECR Public 返回 `toomanyrequests: Data limit exceeded`。
+这是匿名拉取的按 IP 限量，托管 runner 的出口 IP 是共享的，前两次成功只是运气。处理：镜像仍按 digest 钉住，脚本按顺序试
+ECR 镜像站和 Docker Hub（同一个 digest、同样的字节），各重试一次。教训：**托管 runner 上任何按 tag 或 digest 的匿名拉取都可能被限流，
+CI 的红不一定是代码的问题，要先看日志。**
+
 顺带发现两件事：
 
 - 包名是 v0.4.1 的 `RSI_Sandbox_Platform_v0.4.1_Compat_Upgrade.zip`，但里面 `sandbox_platform.__version__` 是 `0.3.0`。版本号不能当作"跑的是哪一版"的依据，要用 zip 的 sha256。记在 `integrator-findings.md` #8。

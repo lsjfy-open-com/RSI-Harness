@@ -10,11 +10,16 @@
 # dependencies, no toolkits, and it runs as root inside the sandbox. The base image is pulled from
 # the ECR mirror of the Docker official images to stay clear of Docker Hub's rate limit.
 #
-# The base is pinned by digest: the multi-arch index of python:3.12-slim-bookworm on that mirror,
-# looked up 2026-11-30. A tag moves; two runs built from the same commit should not get different
-# base layers. To move it, look up the new index digest and change this line in its own commit.
-
-FROM public.ecr.aws/docker/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+# The base is pinned by digest: the multi-arch index of python:3.12-slim-bookworm, looked up
+# 2026-11-30; the same digest serves the same bytes from the ECR mirror and from Docker Hub. A tag
+# moves; two runs built from the same commit should not get different base layers.
+#
+# BASE is a build argument only so scripts/node_docker.sh can try a second registry when the first
+# answers `toomanyrequests: Data limit exceeded` (the hosted runner's egress IP is shared). The
+# script always passes the same digest; the default is the one to change, in its own commit, after
+# looking up the new index digest.
+ARG BASE=public.ecr.aws/docker/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FROM $BASE
 
 ENV PYTHONPATH=/opt/rsi \
     PYTHONUNBUFFERED=1 \

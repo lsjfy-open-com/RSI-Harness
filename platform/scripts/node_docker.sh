@@ -63,7 +63,24 @@ mkdir -p "$CONTEXT/guest"
 cp -R rsi_harness "$CONTEXT/rsi_harness"
 find "$CONTEXT" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$WORK/dataset/telecom.sqlite" "$CONTEXT/guest/telecom.sqlite"
-docker build -q -f recipes/guest/Dockerfile -t "$IMAGE" "$CONTEXT"
+
+# The base image's digest is the one in recipes/guest/Dockerfile; only the registry is tried in turn.
+# Both registries serve the same bytes for that digest, so a fallback changes where the base comes
+# from, not what it is. A registry that answers `toomanyrequests` is retried once after a pause.
+BASE_DIGEST=sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+grep -q "ARG BASE=.*@$BASE_DIGEST\$" recipes/guest/Dockerfile || die "recipes/guest/Dockerfile and this script disagree on the base digest"
+built=0
+for registry in public.ecr.aws/docker/library docker.io/library; do
+  for attempt in 1 2; do
+    say "docker build: base from $registry (attempt $attempt)"
+    if docker build -q -f recipes/guest/Dockerfile --build-arg "BASE=$registry/python:3.12-slim-bookworm@$BASE_DIGEST" -t "$IMAGE" "$CONTEXT"; then
+      built=1
+      break 2
+    fi
+    [ "$attempt" -lt 2 ] && sleep 20
+  done
+done
+[ "$built" -eq 1 ] || die "could not build $IMAGE from either registry"
 
 say "running the node check as root (repeat=$REPEAT, concurrency=$CONCURRENCY)"
 set +e
