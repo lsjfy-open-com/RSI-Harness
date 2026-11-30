@@ -36,16 +36,19 @@ rsi_harness/
   model/        模型池网关与 OpenAI 兼容 HTTP 客户端
   runner/       rollout、套件运行、测试集封条、沙箱内运行
   workloads/    telecom_nlq（合成环境）；bird 未实现
+  node/         节点侧部署件（集成者）：RSI-Infra 节点配置、客体 runner、Docker 节点检查
   cli.py        dataset / smoke / evolve / freeze / final-test / report
   scripted.py   冒烟用的脚本化模型与提案（测试夹具，不是模型）
 tests/          unittest，按模块分目录
 research/       lit 文献卡片、experiments 实验协议、notes 接口请求与发现
 examples/       电信问数的样例（只有 train 任务，不含数据库）
-scripts/        无 Python 的节点探测脚本
+recipes/guest/  节点检查用的客体镜像配方
+scripts/        无 Python 的节点探测脚本；node_docker.sh（Docker provider 的节点检查）
 ```
 
 ## 当前状态
 
-见 [`STATUS.md`](STATUS.md)。一句话（2026-11-28）：全部模块的控制流在本地测试里是通的（562 个测试，CI 在 Linux x86 / arm 上也通过），
-端到端冒烟在脚本化模型上走完了"演化 → 冻结 → 花掉封条 → 报告"；没有启动过任何容器或虚机，没有连过模型服务，
+见 [`STATUS.md`](STATUS.md)。一句话（2026-11-30）：全部模块的控制流在本地测试里是通的（594 个测试，CI 在 Linux x86 / arm 上也通过），
+端到端冒烟在脚本化模型上走完了"演化 → 冻结 → 花掉封条 → 报告"；Docker provider 在 x86 托管 runner 上对真实 Docker 跑通过一次
+（无模型的夹具负载，创建一个容器中位约 0.25 s，CI 每次推送都跑）；没有启动过任何虚机，没有连过模型服务，
 "演化是否有效"没有任何证据。

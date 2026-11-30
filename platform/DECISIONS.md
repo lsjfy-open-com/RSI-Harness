@@ -136,3 +136,17 @@
   `sudo` 只用于验证任务，平台代码不得依赖它；客户现场给的是物理机还是虚机、给不给 `sudo`，仍然要按探测结果走。
   探测没有回答的问题：启动虚机、快照恢复、容器启动。见 `research/notes/cloud-test-resources.md` §0。
   (d) 同日第三次改到别人的目录：`scripts/probe_node.sh` 的状态注释和 `tests/sandbox/test_probe.py` 里钉住旧注释的那条断言（`never run on a Linux node`）。脚本跑过之后这句话成了假话；测试改为断言仍然为真的两条限制（只报告设备存在、没见过存储快照的肯定判定）。
+
+- **D41 新增集成者目录 `rsi_harness/node/`，并加第五种状态"已在节点上验证"（2026-11-30）。**
+  (a) `node/` 放的是"要让沙箱 provider 在真实节点上跑起来，节点上必须有的东西"：`platform_config`（RSI-Infra 节点配置）、
+  `guest_runner`（客体里跑的那一个程序）、`docker_check`（Docker 的节点检查）。配套的 `recipes/guest/Dockerfile`、
+  `scripts/node_docker.sh`、`tests/node/`。没有改 `sandbox/` 负责人的任何文件：provider 只做适配，启动和部署件放这里。
+  Firecracker 的部署件以后也放这里。
+  (b) `AGENTS.md` 的状态词表从四种加到五种。"已在节点上验证"的含义限定为**那次跑通的范围**，证据栏必须写明节点、负载，
+  以及没有验证的东西。原来只有"需节点验证"和"本地测试通过"两档，跑通过真实 Docker 的能力没有诚实的位置可放。
+  (c) CI 的 `node check - Docker provider` 是**真检查**，不设 `continue-on-error`（探测任务仍是只记录不拦）。只在 x86 `ubuntu-latest` 上跑：
+  客体镜像按宿主架构构建，arm runner 暂时只跑单元测试。
+  (d) 实测结果（2026-11-30，run `46336909166`）：8 项检查全过，创建一个容器中位 0.246 s。数字和范围写在
+  `research/notes/cloud-test-resources.md` §0.1，`STATUS.md` 三行改为"已在节点上验证"。负载是无模型的 `BlindClient` 夹具，
+  所以这**不是**"沙箱内演化跑通了"的证据。
+  (e) 推送凭据不写进仓库配置：`http.extraheader` 只在推送命令上用 `-c` 临时传入（之前没有持久化，这次推送第一次失败后改回临时传入）。

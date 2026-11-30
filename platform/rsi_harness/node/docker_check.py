@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Node check: the Docker provider against a real RSI-Infra v0.4.1 platform and a real Docker daemon.
 
-STATE = "需节点验证" until the first run on a node is recorded in STATUS.md.
+STATE = "已在节点上验证 (Docker, 2026-11-30)": passed once on a GitHub-hosted x86 runner against the
+real RSI-Infra v0.4.1 platform and Docker 29.4.2, with the blind fixture as the workload. Numbers in
+STATUS.md and research/notes/cloud-test-resources.md §0.1. Not verified: a model, a VM, arm.
 
 Each check runs on its own; one failing does not stop the others, and the report lists every one:
   lifecycle    acquire -> exec -> destroy. The platform must confirm the reclaim.
@@ -56,7 +58,7 @@ from ..workloads.telecom_nlq.workload import TelecomNlqWorkload
 from .guest_runner import CLIENT_NAME, BlindClient
 from .platform_config import SAFETY_FLOOR_BYTES, build_platform_config
 
-STATE = "需节点验证"
+STATE = "已在节点上验证 (Docker, 2026-11-30)"
 
 PROJECT = "rsi-node"
 GUEST_DB = "/opt/rsi/data/telecom.sqlite"

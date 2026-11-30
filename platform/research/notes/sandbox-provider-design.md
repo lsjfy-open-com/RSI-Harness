@@ -1,5 +1,10 @@
 # 沙箱层设计说明：恢复分级、Provider 接口、三种 Provider、探测与并发
 
+> **集成者更新（2026-11-30，本文其余部分未改）**：下文 Docker Provider 的"需节点验证"已过时。`sandbox/docker.py` 没有改动，
+> 在 GitHub 托管 x86 runner 上对真实 RSI-Infra v0.4.1 `Platform` 和 Docker 29.4.2 跑通过（8 项检查，创建中位 0.246 s）。
+> 检查代码在 `rsi_harness/node/docker_check.py`（集成者目录），数字在 `STATUS.md` 和 `cloud-test-resources.md` §0.1。
+> Firecracker Provider 仍是"需节点验证"；本文 §6 的结论不变。
+
 > **集成者更新（2026-11-28，本文其余部分未改）**：文中"主机能力探测从未在 Linux 上跑过""`probe_node.sh` 只过了 `sh -n`""节点脚本从未执行过"已过时。两者已在 GitHub 托管 runner 上执行（x86 和 arm 各一次），结果见 `cloud-test-resources.md` §0。新增的已知问题：探测只报告 `/dev/kvm` 在不在，不报告当前用户能否打开（`integrator-findings.md` #6、#7）。
 
 提出者：沙箱模块负责人。日期：2026-11-28（同日按集成者对接口请求的裁决更新）。状态：见下表；本机没有 Docker、KVM，也没有 Linux，

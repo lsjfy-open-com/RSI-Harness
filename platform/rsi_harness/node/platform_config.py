@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """An RSI-Infra v0.4.1 node config, built from one state root.
 
-STATE = "需节点验证" until `node.docker_check` has run on a real node with a config made here.
+STATE = "已在节点上验证 (2026-11-30)": `node.docker_check` ran on a real node with a config made here,
+and the real `load_config` accepted it.
 The shape is what `sandbox_platform.common.load_config` accepts (v0.4.1, `common.py`): five
 disjoint absolute directories, a project identifier, a Docker endpoint and a resource budget.
 This module only builds and validates the dictionary; it does not import `sandbox_platform`, so

@@ -13,7 +13,7 @@
 # Exit:    the check's exit status: 0 every check passed, 1 at least one failed; 2 a precondition
 #          is missing or a setup step failed.
 #
-# STATE: first run pending. Local evidence is bash -n and the non-Linux refusal only.
+# STATE: 已在节点上验证 (2026-11-30, GitHub-hosted x86 runner, CI job "node check - Docker provider").
 
 set -eu
 

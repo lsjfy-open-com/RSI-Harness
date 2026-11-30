@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The program that runs INSIDE the guest: one telecom rollout, then `result.json`.
 
-STATE = "需节点验证" until `node.docker_check` and `node.firecracker_check` have run it in a
-real guest. It is the first concrete `runner_argv` for `runner.SandboxedWorkload`, whose contract
+STATE = "已在节点上验证 (Docker only, 2026-11-30)": `node.docker_check` ran it inside a real container
+on a GitHub-hosted x86 runner and its output and trace equalled the in-process result. It has not
+run in a Firecracker guest. It is the first concrete `runner_argv` for `runner.SandboxedWorkload`, whose contract
 is: start in the workspace directory, read `task.json` and `harness/`, write `result.json` as
 `{"trace": [...], "output": {...}, "usage": {...}|null, "model": {...}|null}`.
 

@@ -12,7 +12,7 @@
 |---|---|---|
 | 内核 / 系统 | 7.0.0-1020-azure / Ubuntu 26.04.1 LTS | 7.0.0-1020-azure / Ubuntu 24.04.5 LTS |
 | CPU / 核数 / 内存 | AMD EPYC（两次任务分别报 9V45 和 9V74，**机型随任务变**）/ 4 / 约 15.7 GB 可用 | ARM（`0x41`，`0xd49`）/ 4 / 约 15.5 GB 可用 |
-| Docker | 有（客户端 29.4.2）。**没有启动过任何容器** | 有（客户端 28.0.4）。**没有启动过任何容器** |
+| Docker | 有（客户端 29.4.2）。**2026-11-30 启动过容器**：见 §0.1 | 有（客户端 28.0.4）。**没有启动过任何容器** |
 | `/dev/kvm` | 存在，`root:kvm` 0660；`kvm_amd` 的 `nested` 参数为 1 | 不存在；无 `vmx`/`svm` 标志 |
 | runner 用户能否打开 `/dev/kvm` | **不能**（不在 `kvm` 组，`Permission denied`） | 不适用 |
 | 免密 `sudo` | 有 | 有 |
@@ -27,7 +27,36 @@
 - **这只证明设备能打开。** 没有装 Firecracker，没有启动过虚机，没有做快照恢复。§2.8 的实测问题一个都还没答。
 - **arm runner 不能跑 KVM 虚机**，只能做 Docker 和单元测试。
 - **x86 runner 的 CPU 机型在不同任务之间会变**（9V45 和 9V74）。快照身份摘要里含 `cpu_model`，所以在一个任务里做的快照，不能指望在另一个任务里恢复；Firecracker 的快照和恢复要在同一个任务内完成。
-- 单元测试在两种 runner 上都通过（x86 上 562 个；arm 上的数字我没有单独核对）。这是代码第一次在 Linux 上执行。
+- 单元测试在两种 runner 上都通过（2026-11-30：两种都是 594 个，`Ran 594 tests` 在两个 unit 任务的日志里）。这是代码第一次在 Linux 上执行。
+
+### 0.1 实测：Docker provider 在 x86 托管 runner 上（2026-11-30）
+
+来源：同一仓库 CI 的 `node check - Docker provider (ubuntu-latest)` 任务，run `46336909166`，job `141579233722`。
+负载是 `rsi_harness/node/docker_check.py`，对真实的 RSI-Infra v0.4.1 `Platform`（zip 按 sha256 钉住）和 runner 自带的 Docker 守护进程运行。
+客体镜像 `python:3.12-slim-bookworm` + `rsi_harness` + 一份小型合成数据库（`recipes/guest/Dockerfile`）。
+**负载里的模型是 `BlindClient` 夹具：固定三步，没有模型。** 下面的数字说明的是"从一个小镜像拿到一个容器要多久"，不是恢复时间，也不是演化收益。
+
+| 项目 | 实测值 |
+|---|---|
+| 整个检查（构建镜像之后，含 30 次循环 + 8 并发 + 一次 rollout） | 约 34 s（01:47:12 → 01:47:45），root 运行 |
+| 构建客体镜像（含构建时自检） | 约 5 s |
+| 创建一个沙箱（`timings_s.total`，30 次顺序循环） | 中位 **0.246 s**，p90 0.258，最小 0.235，最大 0.276 |
+| 其中容器阶段（中位） | 0.133 s；compose 0.041，images 0.042，ready 0.022 |
+| 一次 exec（`sh -c "echo ok"`，30 次） | 中位 0.041 s，最大 0.061 |
+| 销毁一个沙箱（exec 之后到确认回收） | 约 0.50 s（生命周期那一次） |
+| 8 个沙箱同时创建并销毁 | 总墙钟 2.04 s；单个创建中位 0.69 s，最大 1.02（有争用时约为顺序的 3 倍） |
+| 一次沙箱内 rollout（夹具，3 次模型调用 + 3 次工具调用） | 墙钟 1.99 s，恢复 0.24 s；输出和轨迹与宿主进程内结果相同 |
+| 超时的 exec（`sleep 60`，限时 2 s） | 2.01 s 后返回 `timed_out`，returncode −9（容器被平台杀掉），回收确认 |
+| 超过 1 MiB 的输出 | 返回 `truncated`，stdout 恰好 1 048 576 字节，returncode −9，回收确认 |
+| 检查结束后守护进程上的残留 | 无（`docker ps -a`、`docker volume ls`、工作区目录都为空） |
+
+这次验证回答了 §2.8 里的哪一条：**在托管 x86 runner 上，Docker 这条路能跑通，一个容器约 0.25 s**。
+没有回答的：虚机、快照恢复、真实模型、arm 上的 Docker、更大镜像的创建时间。
+
+顺带发现两件事：
+
+- 包名是 v0.4.1 的 `RSI_Sandbox_Platform_v0.4.1_Compat_Upgrade.zip`，但里面 `sandbox_platform.__version__` 是 `0.3.0`。版本号不能当作"跑的是哪一版"的依据，要用 zip 的 sha256。记在 `integrator-findings.md` #8。
+- 平台在输出**截断**时也会把容器杀掉（和超时一样标 `execution_failed`），不只是丢掉多出来的字节。也就是说一个话多的 agent 一轮就废掉一个沙箱。这是 RSI-Infra 的行为，不是我们的；在 `docker_check.py` 里已按此处理（截断检查用自己的沙箱）。
 
 ## 1. 我们需要三类资源，免费资源对它们的支持差别很大
 

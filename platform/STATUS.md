@@ -1,14 +1,15 @@
 # 能力状态板
 
-更新：2026-11-28。状态的含义见 `AGENTS.md`。本机环境：macOS arm64，Python 3.12（uv 管理），
-无 Docker、无 KVM。所以所有涉及真实容器、虚机、模型服务的能力都停在"需节点验证"。
+更新：2026-11-30。状态的含义见 `AGENTS.md`。本机环境：macOS arm64，Python 3.12（uv 管理），
+无 Docker、无 KVM。本机能做的只有单元测试；涉及真实容器、虚机、模型服务的能力靠 CI 的 x86 托管 runner 验证。
 
-**一句话现状：全部模块的控制流在本地测试里是通的（562 个测试，全量命令见文末），端到端冒烟能在脚本化模型上走完
+**一句话现状：全部模块的控制流在本地测试里是通的（594 个测试，全量命令见文末），端到端冒烟能在脚本化模型上走完
 "演化 → 冻结 → 花掉封条 → 报告"。单元测试已在 Linux 上通过（CI 的 x86 和 arm runner），
-主机探测在真实 Linux 上跑过，x86 runner 上打开过 `/dev/kvm`。没有启动过任何容器或虚机，没有连过模型服务；
+主机探测在真实 Linux 上跑过，x86 runner 上打开过 `/dev/kvm`。2026-11-30 起 Docker provider 对真实 Docker 和真实
+RSI-Infra 平台跑通过一次（用没有模型的夹具负载）。没有启动过任何虚机，没有连过模型服务；
 "演化是否有效"没有任何证据。** 实测数字见 `research/notes/cloud-test-resources.md` §0。
 
-全量命令：`cd platform && PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -t .`（2026-11-28 连跑 3 次通过）。
+全量命令：`cd platform && PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -t .`（2026-11-30 通过，594 个；CI 两种 runner 同时通过）。
 
 | 能力 | 目录 | 状态 | 证据 |
 |---|---|---|---|
@@ -29,7 +30,7 @@
 | 错误原因词表与回收结果（每个 `SandboxError` 带 `reason`；回收后带 `detail.cleanup_verified`） | `sandbox/reasons.py` | 已实现，本地测试通过 | `tests/sandbox/test_reasons.py`，对整个包做静态检查，每条检查带变异测试 |
 | 内存假 Provider（测试用） | `sandbox/fake.py` | 已实现，本地测试通过 | `tests/sandbox/test_fake.py`；restore 时间是配置值，不是测量值 |
 | 并发池（沙箱槽位 / 模型槽位） | `sandbox/fleet.py` | 已实现，本地测试通过 | `tests/sandbox/test_fleet.py`；单进程，不是调度性能 |
-| Docker Provider（适配 RSI-Infra v0.4.1） | `sandbox/docker.py` | 需节点验证 | `tests/sandbox/test_docker.py`，只对着记录调用的桩测过；从未对真实 Docker 运行 |
+| Docker Provider（适配 RSI-Infra v0.4.1） | `sandbox/docker.py` | 已在节点上验证 | 2026-11-30 在 x86 托管 runner（Docker 29.4.2）上对真实 RSI-Infra v0.4.1 `Platform` 跑通：生命周期、探针门禁（匹配的过、不匹配的以 `probe_failed` 拒绝且确认回收）、超时与 1 MiB 截断、两沙箱隔离、8 个并发、回收后守护进程上无残留。创建耗时中位 0.246 s（30 次循环，p90 0.258，最大 0.276）。证据：CI 任务 `node check - Docker provider`，`rsi_harness/node/docker_check.py` 的报告；`tests/sandbox/test_docker.py`。**没有**验证的：真实模型、客户依赖、arm、跨节点复用 |
 | Firecracker Provider（快照/恢复） | `sandbox/firecracker.py` | 需节点验证 | `tests/sandbox/test_firecracker.py`，只对着内存假 API 测过；已知缺陷：`prepare` 在部分失败路径上不归还模板虚机（见 `research/notes/integrator-findings.md`） |
 | 主机能力探测 | `sandbox/inventory.py` `sandbox/probe.py` | 需节点验证 | `tests/sandbox/test_inventory.py`、`test_probe.py`。2026-11-28 在 CI 上跑过（x86 和 arm 各一次）：KVM 有无、嵌套、Docker、架构、核数与独立的 shell 检查一致。只见过"没有"的情况，ZFS / btrfs / LVM thin 的肯定判定没见过；不报告当前用户能否打开 `/dev/kvm`（见 `integrator-findings.md` #6） |
 | 无 Python 的节点探测脚本 | `scripts/probe_node.sh` | 需节点验证 | 2026-11-28 在 CI 上执行过（x86 和 arm 各一次，`sh`），退出码 0；arch、kernel、os、kvm、cpu_cores、存储快照、docker、firecracker、unknown 九项与 Python 版 `probe` 一致。仍需节点验证的是：在有 KVM 以外存储快照能力的节点上的输出 |
@@ -41,7 +42,8 @@
 | OpenAI 兼容 HTTP 客户端 | `model/gateway.py` `HttpChatClient` | 需节点验证 | 协议用假 urlopen 测过；从未连过真实模型服务。唯一一次对不可达端点的真实运行：正确失败（`ModelError`，退出码 3） |
 | 单次 rollout 运行器（gold 隔离、三类失败区分、token 计量、`latency` / `cost` 派生、确定性检查接入） | `runner/rollout.py` `runner/workload.py` | 已实现，本地测试通过 | `tests/runner/test_runner.py` |
 | 套件运行、测试集一次性封条、两个 `rollout_fn` 适配器 | `runner/suite.py` | 已实现，本地测试通过 | `tests/runner/test_runner.py` |
-| 沙箱内运行负载（文件 staging、探针门禁、回收记录） | `runner/sandboxed.py` | 需节点验证 | 协议在进程内 fake provider 上用真实的 `EnvBundle` 跑通；未在 Docker / Firecracker 上跑过 |
+| 沙箱内运行负载（文件 staging、探针门禁、回收记录） | `runner/sandboxed.py` | 已在节点上验证 | 2026-11-30 在真实 Docker 上走通一次：客体镜像（`recipes/guest/Dockerfile`）里跑 `rsi_harness.node.guest_runner`，探针门禁先核对烤进镜像的数据库摘要，输出和轨迹与宿主上进程内的结果逐字段相同，沙箱确认销毁。**用的是 `BlindClient` 夹具（没有模型，固定三步），分数为 0，这是预期**；只证明文件、数据库、工具和结果回传这条链是通的。证据同上；`tests/node/test_node.py`。Firecracker 上仍未跑过 |
+| 节点侧部署件（平台配置、客体 runner、Docker 节点检查、镜像配方） | `node/` `recipes/guest/` `scripts/node_docker.sh` | 已在节点上验证 | 同一次运行。`platform_config` 生成的配置被真实 `load_config` 接受；镜像构建时自检通过；检查 8 项全过，约 34 s。`guest_runner` 里的模型客户端是夹具，真实模型客户端在客体里**未实现**。Firecracker 的部署件（supervisor、vsock exec、客体 agent、rootfs、内核）**未实现** |
 | 合成数据与任务生成（10 模板，构建期陷阱核对） | `workloads/telecom_nlq/{synthesize,questions}.py` | 已实现，本地测试通过 | `tests/workloads/test_synthesize.py`、`test_questions.py` |
 | SQLite 只读防护 | `workloads/telecom_nlq/sqlite_ro.py` | 已实现，本地测试通过 | `tests/workloads/test_agent.py` |
 | 基线 harness、agent 循环、评分器与失败标签、runner 适配器 | `workloads/telecom_nlq/{harness,agent,evaluator,workload}.py` | 已实现，本地测试通过 | `tests/workloads/`；199 个任务的脚本化客户端结果在 `research/notes/telecom-nlq-workload.md` §5 |
